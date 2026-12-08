@@ -1,5 +1,52 @@
 [
   {
+    "id": "p16",
+    "type": "journal",
+    "authors": "Alaa Oteir, Majd Husein, Hossam Alhawatmeh, Yu-Tung Chang, Brett Williams",
+    "title_en": "Spinal motion restriction in the emergency healthcare setting: A cross-sectional study of knowledge, attitudes, and practices",
+    "venue": "International Emergency Nursing",
+    "year": 2026,
+    "source": "manual"
+  },
+  {
+    "id": "p17",
+    "type": "journal",
+    "authors": "Talal AlShammari, Christine King, Ala'a Oteir, Saeed Alqahtani, Yu-Tung Chang, Salem Aldossary, Brett Williams",
+    "title_en": "Zoom Fatigue Among Paramedicine Students: A Cross-Sectional Study",
+    "venue": "International Journal of Paramedicine",
+    "year": 2026,
+    "source": "manual"
+  },
+  {
+    "id": "p18",
+    "type": "journal",
+    "authors": "Alaa Oteir, Khader Almhdawi, Zainab Alqudah, Rani Shatnawi, Mohammad Al-Magableh, Ahlam Alqudah, Yu-Tung Chang, Brett Williams",
+    "title_en": "Knowledge and Willingness to Perform Cardiopulmonary Resuscitation by Bystanders in Jordan; A Nationwide Cross-sectional Study",
+    "venue": "Archives of Academic Emergency Medicine",
+    "year": 2026,
+    "source": "manual"
+  },
+  {
+    "id": "p19",
+    "type": "journal",
+    "authors": "Chang Y. T., Chen C. S.",
+    "title_en": "Edge AI computational triage for disaster response: Integrating HL7 FHIR standards under extreme network constraints in the Hualien earthquake",
+    "venue": "Journal of Paramedicine and Emergency Response, (7), 46–64",
+    "year": 2026,
+    "role_zh": "第一作者",
+    "source": "manual"
+  },
+  {
+    "id": "p20",
+    "type": "journal",
+    "authors": "Yu-Tung Chang, Wan-Hua Hsieh, Yi-Ping Lee, Chien-Ching Tang, Chia-Wei Chang, Chih-Hsien Huang, Chao-Jen Wang, Yi-Chi Yu, Brett Williams",
+    "title_en": "Physiological strain and dehydration risks in EMTs wearing level C PPE: A real-world observational study",
+    "venue": "Journal of Paramedicine and Emergency Response, (7), 21–29",
+    "year": 2026,
+    "role_zh": "第一作者",
+    "source": "manual"
+  },
+  {
     "id": "p1",
     "type": "journal",
     "authors": "Tzu-Fu Huang, Chung-Chia Chang, Yu-Tung Chang",
@@ -13,7 +60,7 @@
     "id": "p2",
     "type": "journal",
     "authors": "Ko-Chin Hsu, Hsiao-Kuan Wu, Shih-Yen Weng, Yu-Tung Chang, Chao-Yang Kuo",
-    "title_en": "Deep Learning-Based Image Recognition for Emergency Vehicle Classification",
+    "title_en": "Deep Learning-Based Image Recognition for Emergency Vehicle Classification: Evaluation and Validation with Public and Local Datasets",
     "venue": "Journal of Paramedicine and Emergency Response, (6), 8–13",
     "year": 2025,
     "source": "manual"
@@ -41,7 +88,7 @@
   {
     "id": "p5",
     "type": "journal",
-    "authors": "Chen-Bin Chen, Ming-Fang Wang, Chen-June Seak, Yu-Tung Chang, et al.",
+    "authors": "Chen-Bin Chen, Ming-Fang Wang, Chen-June Seak, Liang-Tien Chien, Chung-Hsien Chaou, Yu-Tung Chang, Chip-Jin Ng, Li-Heng Tsai, Chien-Hsiung Huang, Tzu-Heng Cheng, Chieh-Ching Yen, Pei-Li Chung, Cheng-Yu Chien",
     "title_en": "Installation of Public Access Defibrillators for Out-of-Hospital Cardiac Arrests: Identifying Suitable Locations by Using a Geographic Information System",
     "venue": "Journal of the American Heart Association, 13:e034045",
     "year": 2024,
@@ -81,11 +128,12 @@
     "id": "p9",
     "type": "journal",
     "authors": "Yu-Tung Chang, Yih-Jin Hu",
-    "title_en": "Burnout and Health Issues among Prehospital Personnel in Taiwan Fire Departments during a Sudden Spike in Community COVID-19 Cases",
+    "title_en": "Burnout and Health Issues among Prehospital Personnel in Taiwan Fire Departments during a Sudden Spike in Community COVID-19 Cases: A Cross-Sectional Study",
     "venue": "International Journal of Environmental Research and Public Health, 19:2257",
     "year": 2022,
     "role_zh": "第一作者",
-    "source": "manual"
+    "source": "manual",
+    "doi": "10.3390/ijerph19042257"
   },
   {
     "id": "p10",
@@ -143,10 +191,47 @@
     "source": "manual"
   },
   {
+    "id": "orcid-223431845",
+    "type": "journal",
+    "authors": "Cai M. Y., Hsu N. C., Chen C. S., Chang Y. T.",
+    "title_en": "Health care–seeking behavior among homeless individuals under universal health coverage in Taiwan: A health belief model perspective",
+    "title_zh": "",
+    "venue": "Asia Pacific Journal of Public Health, 38(6–7), 514–521",
+    "year": 2026,
+    "doi": "10.1177/10105395261473706",
+    "source": "manual",
+    "needs_review": true,
+    "role_zh": "通訊作者"
+  },
+  {
+    "id": "orcid-217861476",
+    "type": "journal",
+    "authors": "Brett Williams, Christine King, Richard Armour, … Yu-Tung Chang, … Alex Olaussen (26 authors)",
+    "title_en": "Internationally Informed Consensus on Research Priorities in Paramedicine and Emergency Medical Services (EMS)",
+    "title_zh": "",
+    "venue": "Prehospital Emergency Care",
+    "year": 2026,
+    "doi": "10.1080/10903127.2026.2687828",
+    "source": "manual",
+    "needs_review": true
+  },
+  {
+    "id": "orcid-231299100",
+    "type": "journal",
+    "authors": "",
+    "title_en": "Predatory Publishing in Paramedicine: A Longitudinal Analysis",
+    "title_zh": "",
+    "venue": "Journal of Hospital Librarianship",
+    "year": 2026,
+    "doi": "10.1080/15323269.2026.2749783",
+    "source": "orcid-sync",
+    "needs_review": true
+  },
+  {
     "id": "c1",
     "type": "conference",
     "authors": "Wei-Te Wang, Yi-Ming Weng, Ya-Wen Hsiau, Yu-Tung Chang, Chung-Yi Lin, Yu-Han Liu",
-    "title_en": "The First Responder Training for Nurses under High-Risk Environment",
+    "title_en": "The First Responder Training for Nurses under High-Risk Environment – a Non-Profit Organization Case Study",
     "venue": "23rd Congress on Disaster and Emergency Medicine",
     "year": 2025,
     "doi": "10.1017/S1049023X26108401",
@@ -166,8 +251,8 @@
     "id": "c3",
     "type": "conference",
     "authors": "Yu-Tung Chang, Liang-Fu Chen, Chung-Chia Chang, Tzu-Fu Huang, Wei-Te Wang",
-    "title_en": "Study of the Adoption of Safety Manual Handling Skills Among Emergency Medical Technicians",
-    "venue": "WADEM Congress 2025",
+    "title_en": "Study of the Adoption of Safety Manual Handling Skills Among Emergency Medical Technicians by Using the Integrated Behavioral Model",
+    "venue": "World Association for Disaster and Emergency Medicine Congress 2025",
     "year": 2025,
     "role_zh": "第一作者",
     "doi": "10.1017/S1049023X26105512",
@@ -207,10 +292,11 @@
     "id": "c7",
     "type": "conference",
     "authors": "Wei-Tong Lin, Yu-Tung Chang, Lun-Ping Hung",
-    "title_en": "Development of a Serious Game-Based Mechanism for Sarcopenia Training",
+    "title_en": "Development of a Serious Game-Based Mechanism for Sarcopenia Training - A Case Study on Limb-Specific Exercise",
     "venue": "2024 International Conference on Information Technology, Data Science, and Optimization",
     "year": 2024,
-    "source": "manual"
+    "source": "manual",
+    "doi": "10.1145/3658549.3658568"
   },
   {
     "id": "c8",
@@ -265,65 +351,5 @@
     "venue": "",
     "year": 2019,
     "source": "manual"
-  },
-  {
-    "id": "orcid-223431845",
-    "type": "journal",
-    "authors": "",
-    "title_en": "Health Care–Seeking Behavior Among Homeless Individuals Under Universal Health Coverage in Taiwan: A Health Belief Model Perspective",
-    "title_zh": "",
-    "venue": "Asia Pacific Journal of Public Health",
-    "year": 2026,
-    "doi": "10.1177/10105395261473706",
-    "source": "orcid-sync",
-    "needs_review": true
-  },
-  {
-    "id": "orcid-217861476",
-    "type": "journal",
-    "authors": "",
-    "title_en": "Internationally Informed Consensus on Research Priorities in Paramedicine and Emergency Medical Services (EMS)",
-    "title_zh": "",
-    "venue": "Prehospital Emergency Care",
-    "year": 2026,
-    "doi": "10.1080/10903127.2026.2687828",
-    "source": "orcid-sync",
-    "needs_review": true
-  },
-  {
-    "id": "orcid-162843402",
-    "type": "conference",
-    "authors": "",
-    "title_en": "Development of a Serious Game-Based Mechanism for Sarcopenia Training - A Case Study on Limb-Specific Exercise",
-    "title_zh": "",
-    "venue": "",
-    "year": 2024,
-    "doi": "10.1145/3658549.3658568",
-    "source": "orcid-sync",
-    "needs_review": true
-  },
-  {
-    "id": "orcid-108349608",
-    "type": "journal",
-    "authors": "",
-    "title_en": "Burnout and Health Issues among Prehospital Personnel in Taiwan Fire Departments during a Sudden Spike in Community COVID-19 Cases: A Cross-Sectional Study",
-    "title_zh": "",
-    "venue": "International Journal of Environmental Research and Public Health",
-    "year": 2022,
-    "doi": "10.3390/ijerph19042257",
-    "source": "orcid-sync",
-    "needs_review": true
-  },
-  {
-    "id": "orcid-231299100",
-    "type": "journal",
-    "authors": "",
-    "title_en": "Predatory Publishing in Paramedicine: A Longitudinal Analysis",
-    "title_zh": "",
-    "venue": "Journal of Hospital Librarianship",
-    "year": 2026,
-    "doi": "10.1080/15323269.2026.2749783",
-    "source": "orcid-sync",
-    "needs_review": true
   }
 ]
