@@ -215,6 +215,35 @@
     });
   }
 
+  var SELF_RE = /(Yu-Tung Chang|Chang,? Y\.? ?-?T\.?|Chang YT|張育通)/;
+  function hasCJK(t) { return /[\u3400-\u9fff]/.test(t || ""); }
+
+  // Authors (all, original order), year, title, venue — NSTC C302 order.
+  function nstcCitation(p) {
+    var box = el("p", "pub-cite");
+    var title = pick(p, "title") || "";
+    var zh = hasCJK(title) || hasCJK(p.authors);
+    var stop = zh ? "。" : ". ";
+    var corr = p.role_zh === "通訊作者";
+    var parts = (p.authors || "").split(/\s*[,，、]\s*/).filter(Boolean);
+    parts.forEach(function (name, i) {
+      if (i) box.appendChild(document.createTextNode(zh ? "、" : ", "));
+      var m = name.match(SELF_RE);
+      if (m && !/Chia|Chung/.test(name)) {
+        var pre = name.slice(0, m.index).trim();
+        if (pre) box.appendChild(document.createTextNode(pre + " "));
+        box.appendChild(el("strong", "pub-self", m[0] + (corr ? "*" : "")));
+      } else {
+        box.appendChild(document.createTextNode(name.trim()));
+      }
+    });
+    if (p.year) box.appendChild(document.createTextNode(zh ? "（" + p.year + "）。" : " (" + p.year + "). "));
+    else box.appendChild(document.createTextNode(stop));
+    if (title) box.appendChild(el("span", "pub-title-text", title.replace(/[.。]$/, "") + stop));
+    if (p.venue) box.appendChild(el("em", null, p.venue.replace(/[.。]$/, "") + (zh ? "。" : ".")));
+    return box;
+  }
+
   function renderPublications(pubs) {
     var strings = UI[state.lang];
     var list = document.getElementById("pubList");
@@ -227,14 +256,34 @@
 
     var visible = state.pubExpanded ? filtered : filtered.slice(0, PUB_PAGE_SIZE);
 
+    // NSTC (C302) style: grouped by category, numbered, own name highlighted,
+    // * marks corresponding author.
+    var GROUPS = {
+      journal: { zh: "（A）期刊論文", en: "(A) Journal Papers" },
+      conference: { zh: "（B）研討會論文", en: "(B) Conference Papers" },
+      book: { zh: "（C）專書及專書論文", en: "(C) Books and Book Chapters" }
+    };
+    var ORDER = ["journal", "conference", "book"];
+    if (state.pubFilter === "all") {
+      filtered.sort(function (a, b) { return ORDER.indexOf(a.type) - ORDER.indexOf(b.type); });
+      visible = state.pubExpanded ? filtered : filtered.slice(0, PUB_PAGE_SIZE);
+    }
+    var counters = {};
+    var lastType = null;
     visible.forEach(function (p) {
-      var li = el("li");
-      li.appendChild(el("p", "pub-title", (p.authors ? p.authors + " — " : "") + pick(p, "title")));
+      if (p.type !== lastType && GROUPS[p.type]) {
+        var h = el("li", "pub-group", GROUPS[p.type][state.lang]);
+        list.appendChild(h);
+        lastType = p.type;
+      }
+      counters[p.type] = (counters[p.type] || 0) + 1;
+      var li = el("li", "pub-item");
+      li.appendChild(el("span", "pub-num", counters[p.type] + "."));
+      li.appendChild(nstcCitation(p));
       var meta = el("p", "pub-meta");
-      var venueYear = [p.venue, p.year].filter(Boolean).join(" · ");
-      meta.appendChild(document.createTextNode(venueYear));
-      if (p.role_zh && state.lang === "zh") {
-        meta.appendChild(el("span", "role-badge", p.role_zh));
+      if (p.role_zh) {
+        meta.appendChild(el("span", "role-badge", state.lang === "zh" ? p.role_zh :
+          (p.role_zh === "通訊作者" ? "Corresponding author" : "First author")));
       }
       if (p.source === "orcid-sync") {
         meta.appendChild(el("span", "badge", strings.orcidBadge));
@@ -244,10 +293,9 @@
         a.href = "https://doi.org/" + p.doi;
         a.target = "_blank";
         a.rel = "noopener";
-        a.style.marginLeft = "auto";
         meta.appendChild(a);
       }
-      li.appendChild(meta);
+      if (meta.childNodes.length) li.appendChild(meta);
       list.appendChild(li);
     });
 
