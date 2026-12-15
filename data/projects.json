@@ -1,5 +1,21 @@
 [
   {
+    "id": "peace-study",
+    "title_zh": "PEACE Study 跨國到院前臨終照護決策研究",
+    "title_en": "PEACE Study: Prehospital End-of-life Autonomy, Culture and Ethics",
+    "desc_zh": "多國多中心研究，探討救護人員在現場遇到不施行心肺復甦術（DNACPR）意願衝突時如何做決定。以三個臨床情境與三個文化群組設計匿名線上問卷，提供英、中、日、韓、阿拉伯文版本（IRB：ECKIRB1150308）。",
+    "desc_en": "A multi-centre, cross-national study of how EMS clinicians decide when do-not-attempt-CPR wishes conflict on scene. An anonymous online survey built on three clinical vignettes across three cultural blocks, offered in English, Chinese, Japanese, Korean and Arabic (IRB: ECKIRB1150308).",
+    "url": "https://drjackchang.github.io/peace/"
+  },
+  {
+    "id": "ems-survey-portal",
+    "title_zh": "EMS 研究問卷平台",
+    "title_en": "EMS Survey Portal",
+    "desc_zh": "由國立臺北護理健康大學健康科技學院與台灣醫療救護學會共同維運的救護研究問卷入口，集中各項到院前研究的線上問卷，全程匿名、僅供學術研究使用。",
+    "desc_en": "A single entry point for prehospital research surveys, run by the NTUNHS College of Health Technology with the Taiwan Society of Paramedicine. All surveys are anonymous and used for academic research only.",
+    "url": "https://drjackchang.github.io/survey/"
+  },
+  {
     "id": "take-action-3",
     "title_zh": "Take Action 3.0 社區醫療韌性計畫",
     "title_en": "Take Action 3.0: Community Medical Resilience Program",
