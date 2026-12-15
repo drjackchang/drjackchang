@@ -106,20 +106,44 @@
     document.getElementById("aboutText").textContent = pick(site, "about");
   }
 
+  // Small preview image; falls back to a lettered tile when missing or broken.
+  function thumb(src, title, url, cls) {
+    var box = el(url ? "a" : "div", cls);
+    if (url) { box.href = url; box.target = "_blank"; box.rel = "noopener"; box.tabIndex = -1; box.setAttribute("aria-hidden", "true"); }
+    var fallback = function () {
+      box.innerHTML = "";
+      box.classList.add("thumb-empty");
+      box.appendChild(el("span", null, (title || "").replace(/^[\s\d"“「(（]+/, "").charAt(0)));
+    };
+    if (!src) { fallback(); return box; }
+    var img = document.createElement("img");
+    img.src = src;
+    img.alt = "";
+    img.loading = "lazy";
+    img.decoding = "async";
+    img.referrerPolicy = "no-referrer";
+    img.onerror = fallback;
+    box.appendChild(img);
+    return box;
+  }
+
   function renderProjects(projects) {
     var strings = UI[state.lang];
     var grid = document.getElementById("projectGrid");
     grid.innerHTML = "";
     (projects || []).forEach(function (p) {
-      var card = el("div", "card");
-      card.appendChild(el("h3", null, pick(p, "title")));
-      card.appendChild(el("p", null, pick(p, "desc")));
+      var card = el("div", "card has-thumb");
+      card.appendChild(thumb(p.image, pick(p, "title"), p.url, "card-thumb"));
+      var body = el("div", "card-body");
+      card.appendChild(body);
+      body.appendChild(el("h3", null, pick(p, "title")));
+      body.appendChild(el("p", null, pick(p, "desc")));
       if (p.url) {
         var a = el("a", "card-link", strings.viewProject);
         a.href = p.url;
         a.target = "_blank";
         a.rel = "noopener";
-        card.appendChild(a);
+        body.appendChild(a);
       }
       grid.appendChild(card);
     });
@@ -241,15 +265,18 @@
     wrap.innerHTML = "";
     (news || []).forEach(function (n) {
       var item = el("div", "news-item");
-      item.appendChild(el("span", "news-date", n.date || ""));
-      item.appendChild(el("h3", null, pick(n, "title")));
-      if (pick(n, "excerpt")) item.appendChild(el("p", null, pick(n, "excerpt")));
+      item.appendChild(thumb(n.image, pick(n, "title"), n.url, "news-thumb"));
+      var body = el("div", "news-body");
+      item.appendChild(body);
+      body.appendChild(el("span", "news-date", n.date || ""));
+      body.appendChild(el("h3", null, pick(n, "title")));
+      if (pick(n, "excerpt")) body.appendChild(el("p", null, pick(n, "excerpt")));
       if (n.url) {
         var a = el("a", null, state.lang === "zh" ? "閱讀全文 →" : "Read more →");
         a.href = n.url;
         a.target = "_blank";
         a.rel = "noopener";
-        item.appendChild(a);
+        body.appendChild(a);
       }
       wrap.appendChild(item);
     });
