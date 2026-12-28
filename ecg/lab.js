@@ -479,7 +479,7 @@ function h3Add(view,host,make,set){if(!host)return;host.classList.add('h3host');
 function h3Sync(){
   if(H3S.fail)return;for(const x of H3E)if(x.v&&x.view!==VIEW){x.v.dispose();x.v=null;x.set(null);x.host.classList.remove('h3on');x.host.classList.add('h3wait');}
   if(!H3E.some(x=>x.view===VIEW&&!x.v))return;
-  H3.load('heart3d.bin').then(m=>{if(H3S.fail)return;for(const x of H3E)if(x.view===VIEW&&!x.v){x.v=x.make(m);x.host.classList.remove('h3wait');x.host.classList.add('h3on');x.set(x.v);x.v.draw();}}).catch(h3Fail);
+  H3.load('heart3d.bin'+((document.querySelector('script[src*="heart3d.js"]')||{src:''}).src.match(/\?.*$/)||[''])[0]).then(m=>{if(H3S.fail)return;for(const x of H3E)if(x.view===VIEW&&!x.v){x.v=x.make(m);x.host.classList.remove('h3wait');x.host.classList.add('h3on');x.set(x.v);x.v.draw();}}).catch(h3Fail);
 }
 const DEP3=[.98,.72,.16],REP3=[.95,.34,.46],HL3=[.2,.75,1.];
 function h3Init(){
@@ -498,6 +498,7 @@ function h3Init(){
   $$('#extChips button').forEach((b,i)=>{const f=b.onclick;b.onclick=()=>{f&&f();ST.ek=EK[i];exShow();};});
   h3Add('u1',ex,m=>new H3.View(ex,m,{mode:'cor',sway:false,span:160,label:L2('3D 心臟外觀，可拖曳旋轉、點選構造','3D heart from outside; drag to rotate, tap a structure'),marks:EK.map(k=>({t:EXT[k][0].replace(/（.*|\s*\(.*/,''),p:EA[k][0],d:EA[k][1],raw:1,hide:()=>ST.ek!==k}))}),
     v=>{ST.ex=v;if(!v)return;v.onTap=(x,y)=>{const k=v.pick(x,y,true)==='vent'?'lv':v.pick(x,y,true);const i=EK.indexOf(k);if(i>=0)$$('#extChips button')[i].click();};exShow();});
+  h3Mech();
   /* the small teaching hearts: same calls, drawn in 3D */
   const flatSet=window.heartSet,TH={},SMALL=[['c1','#condHeart','u1'],['cd','#cdHeart','u3'],['mt','#mtHeart'],['po','#poHeart','u4'],['jx','#jxHeart','u7'],['pr','#prHeart','practice']];
   const paint=t=>{const v=t.v;if(!v)return;const s=t.st,T={},on=s.on||[];for(const k of ['ra','la','rv','sep','lv']){const q=(s.reg||{})[k];T[k]=q==='dep'?DEP3:q==='rep'?REP3:(s.hl||[]).includes(k)?HL3:[0,0,0];}
@@ -508,6 +509,36 @@ function h3Init(){
   const cap=$('#cdHeart').parentNode.querySelector('.sidecap');if(cap&&!H3S.fail)cap.textContent=L2('黃＝去極化　粉紅＝再極化　白箭頭＝去極化向量　綠虛線＝再極化方向。可拖曳旋轉。','Yellow = depolarization, pink = repolarization, white arrow = depolarization vector, green dashes = repolarization direction. Drag to rotate.');
   $$('.foot').forEach(f=>f.insertAdjacentHTML('beforeend',L2('<br>3D 心臟模型：BodyParts3D, © The Database Center for Life Science licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC Attribution 4.0 International</a>（<a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html">授權頁</a>），經 R. Kulasinghe（<a href="https://github.com/rasikakulasinghe/Interactive-Human-Heart-Anatomy-Physiology-and-Pathology">Interactive Human Heart</a>）分組整理，本站再簡化、改色並加上示意傳導路徑與電流時序。','<br>3D heart model: BodyParts3D, © The Database Center for Life Science licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC Attribution 4.0 International</a> (<a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html">license page</a>), regrouped by R. Kulasinghe (<a href="https://github.com/rasikakulasinghe/Interactive-Human-Heart-Anatomy-Physiology-and-Pathology">Interactive Human Heart</a>), then simplified, recolored and given schematic conduction paths and timing for this site.')));
   for(const v of new Set(VIEWS))widget(v,h3Sync);
+}
+/* unit 1: chambers and valves, and the pumping cycle, as a cutaway heart (apex down, patient's right on the left, like the old block diagram) */
+function h3Mech(){
+  const open=L2('開','open'),shut=L2('關','shut'),Y=[1.,.66,.08],n=a=>{const l=Math.hypot(...a);return a.map(x=>x/l);},cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  const conf=(m,label,marks)=>{const p=m.pt,f=m.frame,r=n(f.sd.map(x=>-x)),b=n(cr(r,m.axis));return {mode:'mech',sway:false,yaw:.35,cut:5,base:[r,cr(b,r),b],center:[0,-6,-6],span:174,label,marks,flows:{
+   vin:[{p:[[-37,66,-8],[-38,45,-6],[-38,18,-5],[-37,0,-4]]},{p:[[-36,-62,-14],[-36,-44,-10],[-35,-22,-6]]}],pvin:[{c:'r',p:[[39,31,-28],[26,16,-32],[8,6,-31]]},{c:'r',p:[[34,-32,-60],[20,-14,-48],[4,0,-34]]}],
+   ra2rv:[{p:[p.ra,f.tvc,[-20,-24,16],[-4,-28,28]]}],la2lv:[{c:'r',p:[p.la,f.mvc,[12,-24,-10],[26,-30,8]]}],
+   rv2pa:[{p:[[2,-28,28],[2,-6,27],f.pvc,[13,30,12],[12,42,2]]}],lv2ao:[{c:'r',p:[[22,-28,4],[8,-10,-2],f.avc,[-9,26,4],[-8,48,6]]}]}};};
+  const rooms=(m,x)=>[['ra',[-46,-4,0],[-34,-52]],['la',[14,8,-46],[62,-34]],['rv',[-8,-44,24],[-56,44]],['lv',[42,-36,-2],[44,44]]].map(([k,p,d])=>({id:k,t:INT[k][0],p,d,raw:1,cls:'dim',...x}));
+  const eas=(a,b,k)=>a+(b-a)*k;
+  /* structures */
+  const ih=$('#intHolder'),IK=Object.keys(INT);let ik=null,iv=null;
+  const IA={ias:[[-20,6,-18],[-74,-70]],ivs:[[12,-26,10],[0,96]],tv:[[-32,-16,6],[-60,30]],mv:[[4,-20,-24],[84,-22]],slv:[[5,10,16],[-64,-84]],svc:[[-37,46,-6],[-20,-40]],pa:[[14,28,14],[66,-50]],pv:[[34,22,-30],[30,-50]],ao:[[-8,34,5],[-60,-60]]};
+  const iShow=()=>{const v=iv;if(!v)return;const T={},k=ik;if(k==='ivs')Object.assign(T,{sep:Y,rv:[0,0,0],lv:[0,0,0]});else if(k==='rv')Object.assign(T,{rv:Y,sep:[0,0,0]});else if(k==='lv')Object.assign(T,{lv:Y,sep:[0,0,0]});else if(k==='slv')T.pvv=T.avv=Y;else if(k==='svc')T.svc=T.ivc=Y;else if(k)T[k]=Y;v.tint=T;v.draw();};
+  $$('#intChips button').forEach((b,i)=>{const f=b.onclick;b.onclick=()=>{f&&f();ik=IK[i];iShow();};});
+  h3Add('u1',ih,m=>new H3.View(ih,m,conf(m,L2('3D 心臟剖面：四個腔室與瓣膜，可拖曳旋轉','3D cutaway heart with four chambers and valves; drag to rotate'),[...rooms(m),...Object.keys(IA).map(k=>({t:INT[k][0],p:IA[k][0],d:IA[k][1],raw:1,cls:'pick',hide:()=>ik!==k}))])),
+    v=>{iv=v;if(!v)return;v.mech={f:{ra:.6,la:.6,rv:.6,lv:.6},fl:[],ph:0};iShow();});
+  /* pumping cycle */
+  const mh=$('#mechHolder'),flat=window.mechSet;let mv=null;
+  const target=()=>{const m=MECH[MC.i];return {f:m.f,av1:m.av?0:1,sl:m.sl?1:0,beat:Math.max(0,Math.min(1,(.8-m.f.rv)/.6))*(m.sq.includes('rv')||MC.i===5?1:.55)};};
+  const text=()=>{const m=MECH[MC.i];for(const L of mv.lab){if(L.id in m.f){const s=m.sq.includes(L.id);L.x.textContent=s?L2(INT[L.id][0]+' 收縮',L.id.toUpperCase()+' contracting'):INT[L.id][0];L.g.setAttribute('class',s?'sq':'dim');}else{const o=/^[tm]v$/.test(L.id)?m.av:m.sl;L.x.textContent=L.nm+' '+(o?open:shut);L.g.setAttribute('class',o?'vo':'vs');}L.w=0;}
+   const G=[.1,.85,.45],Z=[.75,.12,.16],a=m.av?G:Z,s=m.sl?G:Z;mv.tint={tv:a,mv:a,pvv:s,avv:s};mv.mech.fl=m.fl;};
+  const step=k=>{const t=target(),q=mv.mech,s=mv.st;for(const c in t.f)q.f[c]=eas(q.f[c],t.f[c],k);for(const c of ['av1','sl','beat'])s[c]=eas(s[c]||0,t[c],k);};
+  window.mechSet=i=>{flat(i);if(mv){text();if(RM){step(1);}mv.draw();}};
+  h3Add('u1',mh,m=>new H3.View(mh,m,conf(m,L2('3D 心臟收縮與舒張：瓣膜開關與血流方向，可拖曳旋轉','3D pumping heart with valve movement and blood flow; drag to rotate'),[...rooms(m),...[['tv',L2('三尖瓣','Tricuspid'),[-32,-16,6],[-60,24]],['mv',L2('二尖瓣','Mitral'),[8,-22,-22],[90,0]],['pvv',L2('肺動脈瓣','Pulmonary'),[4,8,26],[-62,-82]],['avv',L2('主動脈瓣','Aortic'),[-1,5,-4],[34,-168]]].map(([id,t,p,d])=>({id,t,nm:t,p,d,raw:1}))])),
+    v=>{mv=v;if(!v)return;v.mech={f:{...MECH[MC.i].f},fl:[],ph:.07};text();step(1);});
+  ticker('u1',(ts,dt)=>{if(!mv||RM)return;const r=mv.box.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;step(1-Math.exp(-dt/170));mv.mech.ph=(mv.mech.ph+dt/2600)%1;mv.draw();});
+  if(H3S.fail)return;
+  const nt=[...ih.closest('.sec').querySelectorAll('p.muted')].pop();if(nt)nt.textContent=L2('這是剖開的 3D 心臟：藍＝缺氧血，紅＝含氧血。可以左右拖曳旋轉；畫面左邊是患者的右側。','This is a 3D heart cut open: blue = deoxygenated blood, red = oxygenated blood. Drag to rotate; the left of the picture is the patient\'s right.');
+  INT.svc[1]=L2('把全身的缺氧血帶回右心房：上腔靜脈從上方、下腔靜脈從下方進入。','Return deoxygenated blood from the whole body to the right atrium: the superior vena cava from above, the inferior from below.');
 }
 /* state already shown in a flat heart, for hearts set up before the 3D layer existed */
 function h3Read(px){const s={on:[],reg:{},hl:[]};for(const k of HPARTS){const e=document.getElementById(px+'-'+k);if(!e)continue;const c=e.classList;if(c.contains('on'))s.on.push(k);if(c.contains('hl'))s.hl.push(k);if(c.contains('dep'))s.reg[k]='dep';if(c.contains('rep'))s.reg[k]='rep';}

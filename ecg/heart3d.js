@@ -13,12 +13,12 @@ const persp=(f,as,n,fr)=>{const t=1/Math.tan(f/2);return new Float32Array([t/as,
 const HEAD='precision highp float;uniform mat4 uP,uV;uniform vec3 uLo;uniform float uSc;uniform vec4 uAx;uniform vec3 uApex;uniform float uBeat;';
 /* ventricles shorten and narrow around the long axis, fading out at the valve plane */
 const POSE='vec3 pose(vec3 p){float h=dot(p-uApex,uAx.xyz)/uAx.w;float w=(1.-smoothstep(.55,1.08,h))*uBeat;vec3 c=uApex+uAx.xyz*uAx.w*max(h,.0);return mix(p,c,.13*w)+uAx.xyz*uAx.w*.05*w;}';
-const VS=HEAD+`attribute vec3 aP;attribute vec3 aN;attribute vec4 aA,aB,aC,aD;uniform vec4 uSel,uSelB;uniform vec4 uW1,uW2;
-varying vec3 vN,vE;varying float vT,vS,vW,vQ,vY;`+POSE+`void main(){vec3 p=pose(uLo+aP*uSc);vec4 e=uV*vec4(p,1.);vE=e.xyz;vN=mat3(uV)*aN;
+const VS=HEAD+`attribute vec3 aP;attribute vec3 aN;attribute vec4 aA,aB,aC,aD;attribute vec3 aMo;uniform float uMo;uniform vec4 uScl;varying vec3 vP;uniform vec4 uSel,uSelB;uniform vec4 uW1,uW2;
+varying vec3 vN,vE;varying float vT,vS,vW,vQ,vY;`+POSE+`void main(){vec3 p=uLo+aP*uSc+aMo*uMo;p=pose(mix(uScl.xyz,p,uScl.w));vP=p;vec4 e=uV*vec4(p,1.);vE=e.xyz;vN=mat3(uV)*aN;
  vT=dot(aA,uSel)*255.+dot(aB,uSelB)*255.;vS=aB.y*1.02;vQ=aB.z*1.02;vY=uLo.y+aP.y*uSc;vec4 a=aC*uW1,b=aD*uW2;vW=max(max(max(a.x,a.y),max(a.z,a.w)),max(max(b.x,b.y),max(b.z,b.w)))*1.02;gl_Position=uP*e;}`;
 const FS=`precision highp float;varying vec3 vN,vE;varying float vT,vS,vW,vQ,vY;uniform vec3 uBase,uRim;uniform vec4 uK;uniform float uAl,uAdd;
-uniform vec2 uD;uniform vec3 uTR,uTS,uTL;uniform float uFade;uniform float uAct,uFront;uniform vec3 uWall;uniform float uGain;
-void main(){vec3 n=normalize(vN),v=normalize(-vE);if(!gl_FrontFacing)n=-n;float nv=abs(dot(n,v));float f=1.-nv;
+uniform vec2 uD;uniform vec3 uTR,uTS,uTL;uniform float uFade;uniform float uAct,uFront;uniform vec3 uWall;uniform float uGain;varying vec3 vP;uniform vec4 uCut;uniform vec4 uCap;
+void main(){if(dot(vP,uCut.xyz)>uCut.w)discard;if(uCap.a>.0&&!gl_FrontFacing){vec3 q=mix(mix(uTR,uTL,smoothstep(.3,.7,vS)),uTS,vQ);vec3 k=mix(uCap.rgb,q,.75*min(1.,max(q.r,max(q.g,q.b))));gl_FragColor=vec4(k*uCap.a,uCap.a);return;}vec3 n=normalize(vN),v=normalize(-vE);if(!gl_FrontFacing)n=-n;float nv=abs(dot(n,v));float f=1.-nv;
  float lit=.5+.5*dot(n,normalize(vec3(-.45,.75,.6)));float sp=pow(max(dot(n,normalize(v+normalize(vec3(-.45,.75,.6)))),0.),38.);
  vec3 c=uBase*(uK.x+uK.y*lit*lit)+uRim*pow(f,uK.w)*uK.z+vec3(.85,.95,1.)*sp*uK.y*.55;
  if(uAct>.5){float d=mix(uD.x,uD.y,vS)-vT;
@@ -81,7 +81,7 @@ class View{
   const g=this.gl,m=this.m;this.pg={m:this.prog(VS,FS),t:this.prog(VT,FT),c:this.prog(VC,FC),b:this.prog(VB,FB),s:this.prog(VBALL,FBALL)};this.g={};
   const u8=(o,n)=>new Uint8Array(m.buf,m.off+o,n);
   for(const p of m.parts){const r=this.g[p.k]={n:p.c,p:this.buf(u8(p.p,p.n*8)),q:this.buf(u8(p.q,p.n*4)),i:this.buf(u8(p.i,p.c*2),g.ELEMENT_ARRAY_BUFFER)};
-   if(p.act!=null){r.act=this.buf(u8(p.act,p.n*(p.k==='vent'?8:4)));}if(p.wall!=null)r.wall=this.buf(u8(p.wall,p.n*8));
+   if(p.act!=null){r.act=this.buf(u8(p.act,p.n*(p.k==='vent'||p.mo!=null?8:4)));}if(p.mo!=null)r.mo=this.buf(u8(p.mo,p.n*4));if(p.wall!=null)r.wall=this.buf(u8(p.wall,p.n*8));
    if(p.mask!=null){this.mask=new Uint16Array(m.buf.slice(m.off+p.mask,m.off+p.mask+p.n*2));r.m=this.buf(new Uint8Array(p.n));}}
   const t=tubes(m);this.g.tube={n:t.I.length,p:this.buf(t.P),q:this.buf(t.N),t:this.buf(t.T),i:this.buf(t.I,g.ELEMENT_ARRAY_BUFFER)};const b=ball();this.g.ball={n:b.I.length,p:this.buf(b.P),i:this.buf(b.I,g.ELEMENT_ARRAY_BUFFER)};
   this.g.quad=this.buf(new Float32Array([-1,-1,3,-1,-1,3]));if(this.kase!=null)this.setCase(this.kase);
@@ -91,7 +91,7 @@ class View{
   if(this.cv.width!==Math.round(w*d)||this.cv.height!==Math.round(h*d)){this.cv.width=Math.round(w*d);this.cv.height=Math.round(h*d);}
   const as=w/h,yaw=this.yaw+(this.sway?Math.sin(this.ph)*.2:0),cy=Math.cos(yaw),sy=Math.sin(yaw),cx=Math.cos(this.pitch),sx=Math.sin(this.pitch);
   const need=(this.o.span||150)/this.zoom,fov=.42,D=need/2/Math.tan(fov/2)/Math.min(1,as/(this.o.aspect||.9));
-  const c=this.o.center||[0,3,0];const R=[cy,sx*sy,-cx*sy,0,0,cx,sx,0,sy,-sx*cy,cx*cy,0];
+  const c=this.o.center||[0,3,0];let R=[cy,sx*sy,-cx*sy,0,0,cx,sx,0,sy,-sx*cy,cx*cy,0];const bs=this.o.base;if(bs){const q=R;R=[0,1,2].flatMap(c=>[0,1,2].map(r=>q[r]*bs[0][c]+q[4+r]*bs[1][c]+q[8+r]*bs[2][c]).concat(0));}
   const tx=-(R[0]*c[0]+R[4]*c[1]+R[8]*c[2]),ty=-(R[1]*c[0]+R[5]*c[1]+R[9]*c[2]),tz=-(R[2]*c[0]+R[6]*c[1]+R[10]*c[2])-D;
   this.V=new Float32Array([...R,tx,ty,tz,1]);this.P=persp(fov,as,Math.max(10,D-140),D+160);this.PV=mul(this.P,this.V);this.W=w;this.H=h;return true;}
  pose(p){const m=this.m,a=m.axis,L=m.len,h=((p[0]-m.apex[0])*a[0]+(p[1]-m.apex[1])*a[1]+(p[2]-m.apex[2])*a[2])/L;let t=Math.min(1,Math.max(0,(h-.55)/.53));const w=(1-t*t*(3-2*t))*this.st.beat,H=Math.max(h,0);return p.map((x,i)=>x+(m.apex[i]+a[i]*L*H-x)*.13*w+a[i]*L*.05*w);}
@@ -102,13 +102,15 @@ class View{
  mesh(k,s){ /* s:{base,rim,k:[ambient,diffuse,rim,power],al,add,act} */
   const g=this.gl,r=this.g[k],q=this.pg.m,u=q.u,a=q.a;if(this.cur!==q){this.base(q);this.cur=q;}this.off();
   this.at(a.aP,r.p,3,g.UNSIGNED_SHORT,true,8);this.at(a.aN,r.q,3,g.BYTE,true,4);
-  const S=[0,0,0,0,0,0,0,0];if(r.act){if(k==='vent'){this.at(a.aA,r.act,4,g.UNSIGNED_BYTE,true,8,0);this.at(a.aB,r.act,4,g.UNSIGNED_BYTE,true,8,4);S[this.st.set]=1;}else{this.at(a.aA,r.act,4,g.UNSIGNED_BYTE,true,4);if(a.aB>=0)g.vertexAttrib4f(a.aB,0,0,0,0);S[0]=1;}}
+  const S=[0,0,0,0,0,0,0,0];if(r.mo){this.at(a.aMo,r.mo,3,g.BYTE,true,4);}else g.vertexAttrib3f(a.aMo,0,0,0);
+  g.uniform1f(u.uMo,r.mo?this.m.mm*(k==='leaf'?this.st.av1||0:this.st.sl||0):0);const sc=s.scl||[0,0,0,1];g.uniform4f(u.uScl,...sc);g.uniform4f(u.uCut,...(s.cut||[0,0,0,1]));g.uniform4f(u.uCap,...(s.cap||[0,0,0,0]));
+  if(r.act&&r.mo){g.vertexAttrib4f(a.aA,0,0,0,0);this.at(a.aB,r.act,4,g.UNSIGNED_BYTE,true,8,4);}else if(r.act){if(k==='vent'){this.at(a.aA,r.act,4,g.UNSIGNED_BYTE,true,8,0);this.at(a.aB,r.act,4,g.UNSIGNED_BYTE,true,8,4);S[this.st.set]=1;}else{this.at(a.aA,r.act,4,g.UNSIGNED_BYTE,true,4);if(a.aB>=0)g.vertexAttrib4f(a.aB,0,0,0,0);S[0]=1;}}
   else{g.vertexAttrib4f(a.aA,0,0,0,0);g.vertexAttrib4f(a.aB,0,0,0,0);}
   const wl=r.wall&&this.wall;if(wl){this.at(a.aC,r.wall,4,g.UNSIGNED_BYTE,true,8,0);this.at(a.aD,r.wall,4,g.UNSIGNED_BYTE,true,8,4);}else{g.vertexAttrib4f(a.aC,0,0,0,0);g.vertexAttrib4f(a.aD,0,0,0,0);}
   g.uniform4f(u.uW1,...(wl?this.wall.slice(0,4):[0,0,0,0]));g.uniform4f(u.uW2,...(wl?this.wall.slice(4):[0,0,0,0]));g.uniform3f(u.uWall,.46,.12,.46);
   g.uniform4f(u.uSel,S[0],S[1],S[2],S[3]);g.uniform4f(u.uSelB,S[4],0,0,0);g.uniform3fv(u.uBase,s.base);g.uniform3fv(u.uRim,s.rim);g.uniform4fv(u.uK,s.k);g.uniform1f(u.uAl,s.al);g.uniform1f(u.uAdd,s.add?1:0);
   g.uniform1f(u.uAct,s.act?1:0);g.uniform1f(u.uFront,s.fr==null?1:s.fr);g.uniform2f(u.uD,...(k==='vent'?[this.st.rv,this.st.lv]:[this.st.ra,this.st.ra]));
-  const T=this.tint||{},Z=[0,0,0];if(k==='vent'){g.uniform3fv(u.uTR,T.rv||Z);g.uniform3fv(u.uTL,T.lv||Z);g.uniform3fv(u.uTS,'sep' in T?T.sep||Z:(T.rv&&!T.lv?Z:T.lv||Z));}else{const q=T[k]||Z;g.uniform3fv(u.uTR,q);g.uniform3fv(u.uTL,q);g.uniform3fv(u.uTS,q);}g.uniform1f(u.uGain,s.add?(k==='vent'?.22:.34):.8);g.uniform1f(u.uFade,s.fade?1:0);
+  const T=this.tint||{},Z=[0,0,0];if(k==='leaf'||k==='cusp'){const q=k==='leaf'?[T.tv,T.mv]:[T.pvv,T.avv];g.uniform3fv(u.uTR,q[0]||Z);g.uniform3fv(u.uTL,q[1]||Z);g.uniform3fv(u.uTS,Z);}else if(k==='vent'){g.uniform3fv(u.uTR,T.rv||Z);g.uniform3fv(u.uTL,T.lv||Z);g.uniform3fv(u.uTS,'sep' in T?T.sep||Z:(T.rv&&!T.lv?Z:T.lv||Z));}else{const q=T[k]||Z;g.uniform3fv(u.uTR,q);g.uniform3fv(u.uTL,q);g.uniform3fv(u.uTS,q);}g.uniform1f(u.uGain,s.add?(k==='vent'?.22:.34):.8);g.uniform1f(u.uFade,s.fade?1:0);
   g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,r.i);g.drawElements(g.TRIANGLES,r.n,g.UNSIGNED_SHORT,0);}
  balls(list,halo){const g=this.gl,q=this.pg.s,r=this.g.ball;this.base(q);this.cur=null;this.off();this.at(q.a.aP,r.p,3,g.FLOAT,false);g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,r.i);
   for(const [c,R,col,h] of list){if(halo&&!h)continue;g.uniform3fv(q.u.uC,c);g.uniform1f(q.u.uR,R);g.uniform3fv(q.u.uCol,col);g.uniform1f(q.u.uHalo,halo?1+h:0);g.drawElements(g.TRIANGLES,r.n,g.UNSIGNED_SHORT,0);}}
@@ -121,7 +123,7 @@ class View{
   if(this.lost||!this.cam())return;const g=this.gl;this.cur=null;g.viewport(0,0,this.cv.width,this.cv.height);g.depthMask(true);g.clear(g.DEPTH_BUFFER_BIT);g.disable(g.BLEND);g.disable(g.CULL_FACE);g.disable(g.DEPTH_TEST);
   const q=this.pg.b;g.useProgram(q.p);this.off();this.at(q.a.aP,this.g.quad,2,g.FLOAT,false);g.uniform1f(q.u.uA,this.W/this.H);g.drawArrays(g.TRIANGLES,0,3);
   g.enable(g.DEPTH_TEST);g.depthFunc(g.LEQUAL);g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);
-  this.o.mode==='cor'?this.paintCor():this.paintGlass();this.overlay();
+  this.o.mode==='cor'?this.paintCor():this.o.mode==='mech'?this.paintMech():this.paintGlass();this.overlay();
  }
  paintGlass(){
   const g=this.gl,B=[.10,.30,.52],Rm=[.52,.80,1.];
@@ -135,6 +137,21 @@ class View{
   gl('pap',[.55,.30,.34],[1.,.75,.75],[.04,.10,.2,2.4]);gl('leaf',[.75,.85,.95],[.9,.96,1.],[.012,.045,.13,2.]);gl('cusp',[.75,.85,.95],[.9,.96,1.],[.01,.035,.11,2.]);
   this.conduct();g.depthMask(true);
  }
+ /* cutaway with blood, valves and flow. mech:{f:{ra,la,rv,lv},av,sl,fl:[...],ph} */
+ paintMech(){
+  const g=this.gl,q=this.mech,fc=this.m.pt,b=this.o.base[2],c0=this.o.center,cut=[...b,b[0]*c0[0]+b[1]*c0[1]+b[2]*c0[2]+(this.o.cut||0)],RD=[.86,.14,.20],BL=[.16,.38,.88];
+  const wall=(k,sq)=>this.mesh(k,{base:[.50,.25,.30],rim:[1.,.72,.74],k:[.30,.62,.42,2.8],al:1,cut,cap:[.74,.36,.42,1],scl:sq?[...sq]:null});
+  g.disable(g.BLEND);const sq=(p,f)=>[...p,1-.10*Math.max(0,1-f/.6)];wall('ra',sq(fc.ra,q.f.ra));wall('la',sq(fc.la,q.f.la));wall('vent');
+  g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);
+  const blood=(k,p,f,c)=>this.mesh(k,{base:c,rim:c.map(x=>Math.min(1,x+.35)),k:[.42,.5,.35,2.6],al:.78,cut,cap:[...c.map(x=>x*.92),.78],scl:[...p,.97*Math.cbrt(Math.min(1,f/.95))]});
+  blood('rac',fc.ra,q.f.ra,BL);blood('lac',fc.la,q.f.la,RD);blood('rvc',fc.rv,q.f.rv,BL);blood('lvc',fc.lv,q.f.lv,RD);
+  this.mesh('pap',{base:[.72,.42,.44],rim:[1.,.8,.8],k:[.3,.6,.4,2.5],al:1,cut});
+  const V={base:[.86,.88,.84],rim:[1.,1.,1.],k:[.42,.55,.4,2.2],al:.96};this.mesh('leaf',V);this.mesh('cusp',V);
+  g.depthMask(false);const T=(k,c,a)=>this.mesh(k,{base:c,rim:c.map(x=>Math.min(1,x+.4)),k:[.3,.5,1.,2.],al:a});T('ivc',BL,.4);T('svc',BL,.4);T('pv',RD,.5);g.blendFunc(g.ONE,g.ONE);const Q=(k,c)=>this.mesh(k,{base:c,rim:c.map(x=>Math.min(1,x+.25)),k:[.03,.05,.2,2.2],al:1,add:1});Q('ao',RD);Q('pa',BL);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);g.depthMask(true);
+  const L=[];g.disable(g.DEPTH_TEST);for(const f of q.fl||[])for(const w of this.o.flows[f]||[]){const n=6;for(let i=0;i<n;i++){const u=(i/n+q.ph)%1,e=Math.min(1,u*6,(1-u)*6);L.push([this.along(w.p,u),2.1*e+.2,w.c==='r'?[1.,.45,.42]:[.5,.74,1.],1.1*e]);}}
+  g.blendFunc(g.ONE,g.ONE);this.balls(L.map(x=>[x[0],x[1]*2,x[2],x[3]*.5]),true);g.blendFunc(g.ONE,g.ZERO);this.balls(L);g.enable(g.DEPTH_TEST);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);
+ }
+ along(p,u){const n=p.length-1,x=Math.min(n-1e-6,Math.max(0,u*n)),i=Math.floor(x),t=x-i,a=p[Math.max(0,i-1)],b=p[i],c=p[i+1],d=p[Math.min(n,i+2)];return [0,1,2].map(k=>.5*(2*b[k]+(c[k]-a[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t*t+(3*b[k]-a[k]-3*c[k]+d[k])*t*t*t));}
  conduct(){
   const g=this.gl,p=this.m.pt,s=this.st,Y=[1.,.74,.24],W=[1.,.95,.75],mix=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t);g.disable(g.DEPTH_TEST);g.depthMask(false);g.blendFunc(g.ONE,g.ONE);
   this.tube(4.2,true);const deadSA=this.cut==='sa';
@@ -163,6 +180,8 @@ class View{
     const w=this.cutW;const bxX=Math.min(W-w-4,Math.max(4,d[0]<0?x-w:x));bx.setAttribute('x',bxX.toFixed(1));bx.setAttribute('y',(y-14).toFixed(1));bx.setAttribute('width',w);tx.setAttribute('x',(bxX+w/2).toFixed(1));tx.setAttribute('y',(y+5).toFixed(1));}}
   for(const k of this.marks){const p=this.proj(k.p,1);k.g.setAttribute('transform',`translate(${p[0].toFixed(1)} ${p[1].toFixed(1)})`);k.g.classList.toggle('back',!this.facing(k.p));}
   for(const [k,e] of this.rg||[]){const p=this.where(k);e.setAttribute('cx',p[0].toFixed(1));e.setAttribute('cy',p[1].toFixed(1));}
+  if(this.o.flows){if(!this.flG){this.flG=document.createElementNS(NS,'g');this.flG.setAttribute('class','h3flow');s.prepend(this.flG);}
+   let h='';for(const f of this.mech.fl||[])for(const w of this.o.flows[f]||[]){const P=[];for(let i=0;i<=16;i++)P.push(this.proj(this.along(w.p,i/16),1));const e=P[16],b=P[14],l=Math.hypot(e[0]-b[0],e[1]-b[1])||1,x=(e[0]-b[0])/l,y=(e[1]-b[1])/l,F=v=>v.toFixed(1);h+=`<path d="M${P.slice(0,16).map(p=>F(p[0])+' '+F(p[1])).join('L')}"/><path class="h" d="M${F(e[0]+x*4)} ${F(e[1]+y*4)}L${F(e[0]-x*9-y*7)} ${F(e[1]-y*9+x*7)}L${F(e[0]-x*9+y*7)} ${F(e[1]-y*9-x*7)}Z"/>`;}this.flG.innerHTML=h;}
   this.arrow();
  }
  facing(p){const V=this.V,c=this.o.center||[0,3,0],z=q=>V[2]*q[0]+V[6]*q[1]+V[10]*q[2];return z(p)-z([4,-14,0])>-6;}
@@ -204,9 +223,9 @@ class View{
 }
 /* scenario time -> heart state. Same scenario objects as the flat drawing: sc.a atrial events, sc.q ventricular events (seconds). */
 function stateAt(v,sc,t){
-  const s=v.st;s.ra=s.rv=s.lv=s.hp=-999;s.sa=s.av=s.esc=s.beat=0;s.set=0;s.off=sc.off;const cl=x=>Math.max(0,Math.min(1,x));
+  const s=v.st;s.ra=s.rv=s.lv=s.hp=-999;s.sa=s.av=s.esc=s.beat=s.av1=s.sl=0;s.set=0;s.off=sc.off;const cl=x=>Math.max(0,Math.min(1,x));
   for(const a of sc.a){const d=t-a.t;if(d<-.03||d>.75)continue;s.ra=d*1000;if(d<.14)s.sa=Math.max(s.sa,1-Math.abs(d-.01)/.13);const e=a.q!=null?a.q-a.t-.04:.2;if(d>.075&&d<e+.06)s.av=Math.max(s.av,d<e?1:1-(d-e)/.06);}
-  for(const q of sc.q){const d=t-q.t;if(d<-.06||d>.75)continue;const ms=d*1000;s.beat=cl((d-.03)/.13)*(1-cl((d-.27)/.2));s.beat=s.beat*s.beat*(3-2*s.beat);
+  for(const q of sc.q){const d=t-q.t;if(d<-.06||d>.75)continue;const ms=d*1000;s.beat=cl((d-.03)/.13)*(1-cl((d-.27)/.2));s.beat=s.beat*s.beat*(3-2*s.beat);s.av1=s.sl=s.beat;
     if(q.src==='vent'){s.esc=d<0?0:1-cl(d/.3);s.set=4;s.rv=s.lv=ms;continue;}
     if(q.src==='junc')s.av=Math.max(s.av,d<-.05?0:1-cl((d+.05)/.2));
     s.hp=ms;s.rv=s.lv=ms;s.set={rbb:1,lbb:2,laf:3}[sc.off]||0;}

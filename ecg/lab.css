@@ -81,3 +81,6 @@ ul.see li{margin:3px 0;font-weight:500}
 .herostage .h3box{height:clamp(280px,30vw,400px);cursor:pointer;pointer-events:none}
 .herostage.h3on .stagecta{position:absolute;left:0;right:0;bottom:12px;text-align:center;text-shadow:0 1px 6px #000}
 @media (max-width:860px){.stage .h3box{height:min(104vw,58vh)}.herostage .h3box{height:min(78vw,340px)}}
+.h3flow path{fill:none;stroke:#fff;stroke-opacity:.55;stroke-width:2}.h3flow .h{fill:#fff;stroke:none}
+.h3ov .pick text{fill:#ffd36b}.h3ov .sq text{fill:#ff9aa8}.h3ov .vo text{fill:#5ff0b0}.h3ov .vs text{fill:#ffb3ba}
+.h3ov .vo text,.h3ov .vs text,.h3ov .sq text{font-size:14px}
