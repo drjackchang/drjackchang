@@ -176,6 +176,7 @@ const SEGV={his:[-.045,-.018],rbb:[-.018,.006],lbb:[-.018,-.008],laf:[-.008,.012
 const SEGOFF={rbb:['rbb','rp1','rp2','rp3'],lbb:['lbb','laf','lpf','lp1','lp2','lp3'],laf:['laf','lp2']};
 function lit(els,f,fade){if(!els)return;for(const e of els){e.setAttribute('stroke-dasharray',f<=0?'0 2':f.toFixed(3)+' 2');e.style.opacity=fade;}}
 function heartAt(R,sc,t){
+  R.last=[sc,t];if(R.v3){H3.stateAt(R.v3,sc,t);R.v3.draw();return;}
   const seg={},wave={};let sa=0,av=0,esc=0;
   for(const a of sc.a){const d=t-a.t;if(d<-.03||d>.75)continue;
     if(d<.12)sa=Math.max(sa,1-Math.abs(d-.01)/.12);
@@ -199,7 +200,8 @@ function heartAt(R,sc,t){
   R.n.sag.setAttribute('opacity',(sa*.95).toFixed(2));R.n.avg.setAttribute('opacity',(av*.95).toFixed(2));
   if(esc>0){R.n.esc.setAttribute('cx',HV.cut.laf[0]+34);R.n.esc.setAttribute('cy',HV.cut.laf[1]);}R.n.esc.setAttribute('opacity',esc.toFixed(2));
 }
-function heartCut(R,site){const g=R.n.cut;if(!site){g.style.display='none';return;}const c=HV.cut[site];g.style.display='';g.setAttribute('transform',`translate(${c[0]} ${c[1]})`);}
+const CUT3={sa:['SA node',[-20,-34],'sa'],av:['AV node',[-52,62],'av'],his:['His',[-64,-46],'his'],rbb:[L2('右束支','Right bundle'),[-60,92],'rbb'],lbb:[L2('左束支','Left bundle'),[92,-58],'lbb'],laf:[L2('左前分支','Left anterior fascicle'),[70,-70],'laf','lbb']};
+function heartCut(R,site){R.site=site;if(R.v3){const c=CUT3[site];R.v3.setCut(site||null,c&&{p:R.v3.m.pt[c[2]],t:c[0]+' ✕',d:c[1],at:c[3]||c[2]});return;}const g=R.n.cut;if(!site){g.style.display='none';return;}const c=HV.cut[site];g.style.display='';g.setAttribute('transform',`translate(${c[0]} ${c[1]})`);}
 
 /* ===================== 4. Block scenarios ===================== */
 function mkSc(o){const s=Object.assign({a:[],q:[],off:null,cut:null,rr:.8},o);return s;}
@@ -357,7 +359,7 @@ const HTML_STEMI=`<section class="view" id="v-stemi" data-view="stemi" hidden>
  ${sec('st-crit',4,L2('STEMI 的門檻','STEMI thresholds'),`<div class="grid2e"><div class="card tscroll"><table class="jt"><thead><tr><th>${L2('導程（相鄰 2 個以上，量 J point）','Leads (2 or more contiguous, at the J point)')}</th><th>${L2('ST 上升','ST elevation')}</th></tr></thead><tbody><tr><td>${L2('V2–V3，男性 ≥ 40 歲','V2–V3, men ≥ 40 years')}</td><td class="mono">≥ 2 mm</td></tr><tr><td>${L2('V2–V3，男性 < 40 歲','V2–V3, men < 40 years')}</td><td class="mono">≥ 2.5 mm</td></tr><tr><td>${L2('V2–V3，女性','V2–V3, women')}</td><td class="mono">≥ 1.5 mm</td></tr><tr><td>${L2('其他標準導程','All other standard leads')}</td><td class="mono">≥ 1 mm</td></tr><tr><td>${L2('V7–V9、V3R–V4R','V7–V9, V3R–V4R')}</td><td class="mono">≥ 0.5 mm</td></tr></tbody></table></div>
   <div class="prose"><p><b>${L2('判讀時的四個習慣','Four habits when reading')}</b></p><ul><li>${L2('找到上升，就去找對側下降；有對側變化更支持 STEMI。','When you find elevation, look for reciprocal depression. It makes STEMI more likely.')}</li><li>${L2('下壁上升，加做 V4R。','Inferior elevation: add V4R.')}</li><li>${L2('V1–V3 下降，加做 V7–V9。','V1–V3 depression: add V7–V9.')}</li><li>${L2('第一張正常不能排除。症狀持續就重複做。','A normal first ECG does not rule it out. Repeat it while symptoms continue.')}</li></ul><p class="fn">${L2('其他也會讓 ST 上升的情況：LBBB、心室節律、左心室肥厚、心包膜炎、早期再極化、高血鉀。門檻依第四版心肌梗塞通用定義；實際通報標準依所屬單位協議。','Other causes of ST elevation: LBBB, ventricular rhythms, left ventricular hypertrophy, pericarditis, early repolarization, hyperkalemia. Thresholds follow the Fourth Universal Definition of MI; use your local activation criteria.')}</p></div></div>`)}
  ${sec('st-quiz',8,L2('猜血管','Name the artery'),`<div class="controls" style="justify-content:space-between"><p>${L2('看 12 導程，選出最可能的阻塞位置。','Read the 12-lead and pick the most likely site of blockage.')}</p><span class="score" id="sqScore">0 / 0</span></div><div class="paper"><canvas id="sqCv" aria-label="${L2('猜血管題目','Name the artery question')}"></canvas></div><div class="qopts" id="sqOpts"></div><div id="sqFb" aria-live="polite"></div><div class="controls"><button class="btn primary" id="sqNext" hidden>${L2('下一題','Next')}</button></div>`)}
- <p class="fn">${L2('定位規則參考：Bayés de Luna 等（ST 變化與阻塞部位）','Localization rules from: Bayés de Luna et al. (ST changes and site of occlusion)')} <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6931954">PMC6931954</a>${L2('；',"; ")}<a href="https://litfl.com/anterior-myocardial-infarction-ecg-library/">LITFL ECG Library</a>${L2('。冠狀動脈分布因人而異，這是推論，不是確診。','. Coronary anatomy varies between people, so this is inference, not a diagnosis.')}</p>
+ <p class="fn">${L2('定位規則參考：Bayés de Luna 等（ST 變化與阻塞部位）','Localization rules from: Bayés de Luna et al. (ST changes and site of occlusion)')} <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6931954">PMC6931954</a>${L2('；',"; ")}<a href="https://litfl.com/anterior-myocardial-infarction-ecg-library/">LITFL ECG Library</a>${L2('。冠狀動脈分布因人而異（這個 3D 模型是右優勢型，後側枝由 RCA 供應），這是推論，不是確診。','. Coronary anatomy varies between people (this 3D model is right-dominant, so the RCA feeds the posterolateral branches), so this is inference, not a diagnosis.')}</p>
  <nav class="unitnav"><a href="#lab">← ${L2('心臟實驗室','Heart lab')}</a><a href="#practice">${L2('判讀練習','Guided practice')} →</a></nav></section>`;
 
 (function inject(){
@@ -404,15 +406,20 @@ function labPick(i){
 }
 function labFrame(){heartAt(LB.R,LB.sc,LB.t);labStrip();}
 function labPlay(v){LB.play=v;const b=$('#lbPlay');b.textContent=v?L2('暫停','Pause'):L2('播放','Play');b.setAttribute('aria-pressed',String(v));}
-function findNext(){let k;do{k=FIND[Math.random()*FIND.length|0];}while(LB.q&&k[0]===LB.q[0]);LB.q=k;LB.lock=false;$('#lbQ').textContent=k[1];$('#lbFb').innerHTML='';$('#lbScore').textContent=`${LB.ok} / ${LB.n}`;$$('.hits [data-hit]',LB.R.svg).forEach(e=>e.classList.remove('yes','no'));}
-function labMode(m){LB.mode=m;setPressed($('#lbMode'),m);const f=m==='find';$('#lbFindBox').hidden=!f;$('#lbCutBox').hidden=f;$('.hits',LB.R.svg).style.display=f?'':'none';
-  const on=!f&&$('#lbLab').getAttribute('aria-pressed')==='true';$('.gl',LB.R.svg).style.display=on?'':'none';if(f){LB.keep=LB.i;labPick(0);findNext();}else if(LB.keep)labPick(LB.keep);}
+function findNext(){let k;do{k=FIND[Math.random()*FIND.length|0];}while(LB.q&&k[0]===LB.q[0]);LB.q=k;LB.lock=false;$('#lbQ').textContent=k[1];$('#lbFb').innerHTML='';$('#lbScore').textContent=`${LB.ok} / ${LB.n}`;$$('.hits [data-hit]',LB.R.svg).forEach(e=>e.classList.remove('yes','no'));if(LB.R.v3){LB.R.v3.tint=null;LB.R.v3.ring(null);LB.R.v3.draw();}}
+function labMode(m){LB.mode=m;setPressed($('#lbMode'),m);const f=m==='find';$('#lbFindBox').hidden=!f;$('#lbCutBox').hidden=f;$('.hits',LB.R.svg).style.display=f?'':'none';if(LB.R.v3){LB.R.v3.tint=null;LB.R.v3.ring(null);}
+  const on=!f&&$('#lbLab').getAttribute('aria-pressed')==='true';$('.gl',LB.R.svg).style.display=on?'':'none';if(LB.R.v3){LB.R.v3.showLab=on;if(f)LB.R.v3.turn(0,0);}if(f){LB.keep=LB.i;labPick(0);findNext();}else if(LB.keep)labPick(LB.keep);}
 function hitLayer(){
   const h=(k,el)=>el.replace('/>',` data-hit="${k}"/>`);
   $('.hits',LB.R.svg).innerHTML=['ra','la','rv','lv'].map(k=>`<g clip-path="url(#${labH.id}-sil)">${h(k,`<polygon points="${k==='rv'?'50,352 252,320 284,344 336,430 372,494 372,560 50,560':HV.reg[k].poly}"/>`)}</g>`).join('')
    +h('bach',`<path class="ln" d="${HV.seg.bach}"/>`)+h('rbb',`<path class="ln" d="${HV.seg.rbb}"/>`)+h('lbb',`<path class="ln" d="M294 354L304 374M304 374C336 388 380 392 426 332M304 374C324 412 356 456 394 486"/>`)+h('his',`<path class="ln" d="M260 317L284 343"/>`)+h('sa','<circle cx="160" cy="218" r="20"/>')+h('av','<circle cx="250" cy="305" r="15"/>');
-  $$('[data-hit]',LB.R.svg).forEach(e=>e.addEventListener('click',()=>{if(LB.lock)return;LB.lock=true;LB.n++;const k=e.dataset.hit,ok=k===LB.q[0];if(ok)LB.ok++;$$(`[data-hit="${LB.q[0]}"]`,LB.R.svg).forEach(x=>x.classList.add('yes'));if(!ok)e.classList.add('no');
-    $('#lbFb').innerHTML=`<div class="fb ${ok?'ok':'no'}"><strong>${ok?L2('正確','Correct'):L2('你點到的是','You tapped: ')+FIND.find(f=>f[0]===k)[1]}</strong>${FTXT[LB.q[0]]}</div>`;$('#lbScore').textContent=`${LB.ok} / ${LB.n}`;}));
+  $$('[data-hit]',LB.R.svg).forEach(e=>e.addEventListener('click',()=>{const k=e.dataset.hit;if(!findTap(k))return;$$(`[data-hit="${LB.q[0]}"]`,LB.R.svg).forEach(x=>x.classList.add('yes'));if(k!==LB.q[0])e.classList.add('no');}));
+}
+function findTap(k,x,y){
+  if(LB.lock||LB.mode!=='find'||!k)return false;LB.lock=true;LB.n++;const ok=k===LB.q[0];if(ok)LB.ok++;
+    $('#lbFb').innerHTML=`<div class="fb ${ok?'ok':'no'}"><strong>${ok?L2('正確','Correct'):L2('你點到的是','You tapped: ')+FIND.find(f=>f[0]===k)[1]}</strong>${FTXT[LB.q[0]]}</div>`;$('#lbScore').textContent=`${LB.ok} / ${LB.n}`;
+  const v=LB.R.v3;if(v){const a=LB.q[0],T={},rg=[];if(/^(ra|la|rv|lv)$/.test(a))T[a]=[.15,.95,.65];else rg.push([a,'yes']);if(!ok){if(/^(ra|la|rv|lv)$/.test(k))T[k]=[1.,.2,.35];else rg.push([k,'no']);}v.tint=T;v.ring(rg);v.draw();}
+  return true;
 }
 function bbbDraw(){
   const cv=$('#lbBbb'),w=cv.clientWidth;if(!w)return;const cols=3,cw=w/cols,dur=w<560?.75:1.5,mm=cw/(dur*25),rh=Math.round(mm*24);const {c}=fitCanvas(cv,rh*2+26);c.fillStyle=tok('--paper');c.fillRect(0,0,w,rh*2+26);mmPaper(c,0,26,w,rh*2,mm);
@@ -429,7 +436,7 @@ function stDraw(){draw12($('#stCv'),{case:ST.c,extra:ST.x,plain:!ST.f});}
 function stPick(i){
   const c=STL[i];ST.c=c;ST.mark(i);const s=$('#corH');const off=new Set(c.off.flatMap(v=>DSTREAM[v]||[v]));
   $$('[data-v]',s).forEach(e=>{const o=off.has(e.dataset.v);e.setAttribute('stroke',o?'#6f6a78':'#ff5a5f');});
-  $$('[data-wall]',s).forEach(e=>e.setAttribute('opacity',c.wall.includes(e.dataset.wall)?'.78':'0'));$$('.clot',s).forEach(e=>e.classList.toggle('on',e.dataset.case===c.id));
+  $$('[data-wall]',s).forEach(e=>e.setAttribute('opacity',c.wall.includes(e.dataset.wall)?'.78':'0'));$$('.clot',s).forEach(e=>e.classList.toggle('on',e.dataset.case===c.id));st3(true);
   if(['rca1','rca2','lcx','post'].includes(c.id)&&!ST.x){ST.x=true;$('#stX').setAttribute('aria-pressed','true');}
   $('#stInfo').innerHTML=`<p class="muted">${c.a}</p><h3>${c.h}</h3><ul class="see">${c.clue.map(x=>`<li>${x}</li>`).join('')}</ul><div class="note">${c.note}</div>`;stDraw();
 }
@@ -447,16 +454,61 @@ function labInit(){
   LB.R=heartRefs(labH.id);LB.mark=chipRow($('#lbChips'),BLK.map(b=>b.n),labPick);hitLayer();$('.hits',LB.R.svg).style.display='none';
   $$('#lbMode button').forEach(b=>b.onclick=()=>labMode(b.dataset.v));$$('#lbSpd button').forEach(b=>b.onclick=()=>{LB.spd=+b.dataset.v;setPressed($('#lbSpd'),b.dataset.v);});
   $('#lbPlay').onclick=()=>labPlay(!LB.play);$('#lbSkip').onclick=findNext;
-  $('#lbLab').onclick=()=>{const b=$('#lbLab'),v=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(v));$('.gl',LB.R.svg).style.display=v&&LB.mode!=='find'?'':'none';};
+  $('#lbLab').onclick=()=>{const b=$('#lbLab'),v=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(v));$('.gl',LB.R.svg).style.display=v&&LB.mode!=='find'?'':'none';if(LB.R.v3){LB.R.v3.showLab=v&&LB.mode!=='find';LB.R.v3.draw();}};
   const cv=$('#lbCv');let drag=false;const scrub=e=>{const r=cv.getBoundingClientRect();LB.t=clamp((e.clientX-r.left)/r.width,0,.999)*(LB.dur||6);labFrame();};
   cv.addEventListener('pointerdown',e=>{drag=true;labPlay(false);scrub(e);});cv.addEventListener('pointermove',e=>{if(drag)scrub(e);});for(const x of ['pointerup','pointerleave','pointercancel'])cv.addEventListener(x,()=>drag=false);
   labPlay(!RM);labPick(0);if(RM)LB.t=.31;
   widget('lab',()=>{LB.key='';labFrame();});widget('lab',bbbDraw);
-  ticker('lab',(ts,dt)=>{if(!LB.play)return;LB.t+=dt/1000*LB.spd;if(LB.t>=(LB.dur||6))LB.t=0;labFrame();});
-  const HR=heartRefs(heroH.id),hs=mkSc(runSinus(1,.8,.16,'norm'));heartAt(HR,hs,.315);let ht=0;ticker('map',(ts,dt)=>{if(RM)return;ht=(ht+dt/1000*.4)%.95;heartAt(HR,hs,ht);});
+  ticker('lab',(ts,dt)=>{if(!LB.play)return;if(LB.R.v3)LB.R.v3.tick(dt);LB.t+=dt/1000*LB.spd;if(LB.t>=(LB.dur||6))LB.t=0;labFrame();});
+  const HR=ST.HR=heartRefs(heroH.id),hs=mkSc(runSinus(1,.8,.16,'norm'));heartAt(HR,hs,.315);let ht=0;ticker('map',(ts,dt)=>{if(RM)return;if(HR.v3)HR.v3.tick(dt);ht=(ht+dt/1000*.4)%.95;heartAt(HR,hs,ht);});
   ST.mark=chipRow($('#stChips'),STL.map(c=>c.a),stPick);$$('#corH .clot').forEach(e=>{const go=()=>stPick(STL.findIndex(c=>c.id===e.dataset.case));e.addEventListener('click',go);e.addEventListener('keydown',x=>{if(x.key==='Enter'||x.key===' '){x.preventDefault();go();}});});
   $('#stX').onclick=()=>{ST.x=!ST.x;$('#stX').setAttribute('aria-pressed',String(ST.x));stDraw();};$('#stFlag').onclick=()=>{ST.f=!ST.f;$('#stFlag').setAttribute('aria-pressed',String(ST.f));stDraw();};
   stPick(1+CASES.findIndex(c=>c.id==='lad1'));widget('stemi',stDraw);
   const wk=Object.keys(WALLS),wm=chipRow($('#wlChips'),wk.map(k=>WALLS[k][0]),i=>wlPick(wk[i]));wm(3);wlPick('inf');
   $('#sqNext').onclick=sqNew;sqNew();widget('stemi',sqDraw);
+  h3Init();
 }
+
+/* ===================== 8. 3D hearts (heart3d.js). The flat drawings stay underneath as the fallback. ===================== */
+const H3E=[],H3S={fail:!window.H3||!window.WebGLRenderingContext||!window.fetch};
+const H3V={lm:[-.35,.25],lad1:[-.5,.06],lad2:[-.5,.06],lad3:[-.5,.06],d1:[-.85,.05],rca1:[.35,.05],rca2:[.55,-.35],lcx:[-1.55,.1],post:[2.75,-.45],norm:[-.35,.05]};
+function st3(glide){const v=ST.v3;if(!v)return;const c=ST.c;v.setCase(v.m.cases.indexOf(c.id));v.setWalls(c.wall);v.marks.forEach(k=>k.g.classList.toggle('on',k.id===c.id));const a=H3V[c.id]||[0,0];if(glide)v.turn(...a);else v.view(...a);}
+function h3Fail(e){if(e)console.warn('3D heart unavailable, using the drawing:',e.message||e);H3S.fail=true;H3E.forEach(x=>{x.host.classList.remove('h3wait','h3on');if(x.v){x.v.dispose();x.v=null;}x.set(null);});}
+/* one entry per heart; a WebGL view exists only while its page section is open */
+function h3Add(view,host,make,set){if(!host)return;host.classList.add('h3host');H3E.push({view,host,make,set,v:null});if(!H3S.fail)host.classList.add('h3wait');}
+function h3Sync(){
+  if(H3S.fail)return;for(const x of H3E)if(x.v&&x.view!==VIEW){x.v.dispose();x.v=null;x.set(null);x.host.classList.remove('h3on');x.host.classList.add('h3wait');}
+  if(!H3E.some(x=>x.view===VIEW&&!x.v))return;
+  H3.load('heart3d.bin').then(m=>{if(H3S.fail)return;for(const x of H3E)if(x.view===VIEW&&!x.v){x.v=x.make(m);x.host.classList.remove('h3wait');x.host.classList.add('h3on');x.set(x.v);x.v.draw();}}).catch(h3Fail);
+}
+const DEP3=[.98,.72,.16],REP3=[.95,.34,.46],HL3=[.2,.75,1.];
+function h3Init(){
+  const N=L2('心臟','Heart'),dim='dim';
+  const nodes=p=>[{id:'sa',t:'SA node',p:p.sa,d:[-12,-34]},{id:'av',t:'AV node',p:p.av,d:[-52,62]}];
+  const rooms=()=>[{id:'ra',t:'RA',p:[-50,-3,14],d:[0,0],cls:dim},{id:'la',t:'LA',p:[34,18,-10],d:[34,-22],cls:dim},{id:'rv',t:'RV',p:[-8,-40,40],d:[0,0],cls:dim},{id:'lv',t:'LV',p:[52,-22,8],d:[0,0],cls:dim}];
+  h3Add('lab',LB.R.svg.parentNode,m=>new H3.View(LB.R.svg.parentNode,m,{label:L2('3D 心臟與傳導系統動畫，可拖曳旋轉','Animated 3D heart with the conduction system; drag to rotate'),span:162,center:[-2,3,0],marks:[...nodes(m.pt),{id:'bach',t:'Bachmann',p:m.curves.find(c=>c.k==='bach').p.slice(48,51),d:[70,-76]},{id:'his',t:'His',p:m.pt.his,d:[-64,-46]},{id:'lbb',t:'LBB',p:m.pt.lbb,d:[92,-58]},{id:'rbb',t:'RBB',p:m.pt.rbb,d:[-60,92]},...rooms()]}),
+    v=>{LB.R.v3=v;if(!v)return;v.showLab=LB.mode!=='find'&&$('#lbLab').getAttribute('aria-pressed')==='true';v.sway=v.sway&&LB.mode!=='find';v.onTap=(x,y)=>{if(LB.mode==='find')findTap(v.pick(x,y));};heartCut(LB.R,LB.sc.cut);heartAt(LB.R,LB.sc,LB.t);});
+  h3Add('map',ST.HR.svg.parentNode,m=>new H3.View(ST.HR.svg.parentNode,m,{label:N,span:146,labels:false,still:true}),v=>{ST.HR.v3=v;if(v&&ST.HR.last)heartAt(ST.HR,...ST.HR.last);});
+  const cor=$('#corH').parentNode;
+  h3Add('stemi',cor,m=>new H3.View(cor,m,{mode:'cor',sway:false,span:158,center:[4,1,0],label:L2('3D 冠狀動脈圖，可拖曳旋轉、點選阻塞位置','3D coronary artery map; drag to rotate, tap a point to block it'),marks:[{t:'RCA',p:[-36,-12,37],d:[-30,-34],raw:1,hide:v=>!v.facing([-36,-12,37])},{t:'LAD',p:[32,-30,43],d:[-44,28],raw:1,hide:v=>!v.facing([32,-30,43])},{t:'LCx',p:[25,2,-28],d:[44,-34],raw:1,hide:v=>!v.facing([25,2,-28])},{t:'D1',p:[55,-24,17],d:[34,-16],raw:1,hide:v=>!v.facing([55,-24,17])}]}),
+    v=>{ST.v3=v;if(!v)return;CASES.forEach(c=>v.addDot({id:c.id,t:c.a,p:v.m.clot[c.id],go:()=>stPick(STL.indexOf(c))}));st3(false);});
+  /* unit 1, external anatomy */
+  const ex=document.createElement('div');$('#extSvg').before(ex);ex.append($('#extSvg'));const EK=Object.keys(EXT),EA={svc:[[-37,46,-2],[44,-20],[0,0]],ivc:[[-36,-56,-14],[50,20],[0,-.1]],ao:[[-10,44,6],[56,-22],[0,0]],pa:[[14,30,14],[70,-26],[-.1,0]],pv:[[-22,8,-48],[-40,-50],[2.9,0]],ra:[[-50,-6,12],[0,-60],[.3,0]],la:[[0,4,-52],[0,-80],[2.9,0]],rv:[[-4,-26,46],[-30,60],[0,0]],lv:[[52,-22,6],[20,-66],[-.7,0]],cor:[[32,-22,42],[-60,-50],[-.45,.05]]};
+  ST.ek=null;const exShow=()=>{const v=ST.ex;if(!v)return;const k=ST.ek;v.tint=k?{[k]:[1.,.70,.12],...(k==='rv'?{sep:[0,0,0]}:{})}:null;if(k)v.turn(...EA[k][2]);v.draw();};
+  $$('#extChips button').forEach((b,i)=>{const f=b.onclick;b.onclick=()=>{f&&f();ST.ek=EK[i];exShow();};});
+  h3Add('u1',ex,m=>new H3.View(ex,m,{mode:'cor',sway:false,span:160,label:L2('3D 心臟外觀，可拖曳旋轉、點選構造','3D heart from outside; drag to rotate, tap a structure'),marks:EK.map(k=>({t:EXT[k][0].replace(/（.*|\s*\(.*/,''),p:EA[k][0],d:EA[k][1],raw:1,hide:()=>ST.ek!==k}))}),
+    v=>{ST.ex=v;if(!v)return;v.onTap=(x,y)=>{const k=v.pick(x,y,true)==='vent'?'lv':v.pick(x,y,true);const i=EK.indexOf(k);if(i>=0)$$('#extChips button')[i].click();};exShow();});
+  /* the small teaching hearts: same calls, drawn in 3D */
+  const flatSet=window.heartSet,TH={},SMALL=[['c1','#condHeart','u1'],['cd','#cdHeart','u3'],['mt','#mtHeart'],['po','#poHeart','u4'],['jx','#jxHeart','u7'],['pr','#prHeart','practice']];
+  const paint=t=>{const v=t.v;if(!v)return;const s=t.st,T={},on=s.on||[];for(const k of ['ra','la','rv','sep','lv']){const q=(s.reg||{})[k];T[k]=q==='dep'?DEP3:q==='rep'?REP3:(s.hl||[]).includes(k)?HL3:[0,0,0];}
+    v.tint=T;v.lit=on;v.st.sa=on.includes('sa')?1:0;v.st.av=on.includes('av')?1:0;v.ecto=s.ecto?H3.flat(v.m,s.ecto[0],s.ecto[1]):null;v.vec=s.vec?{a:H3.flat(v.m,s.vec[0],s.vec[1]),b:H3.flat(v.m,s.vec[2],s.vec[3]),rep:s.vecType==='rep'}:null;v.draw();};
+  window.heartSet=(px,s)=>{flatSet(px,s);if(TH[px]){TH[px].st=s||{};paint(TH[px]);}};
+  for(const [px,sel,vw] of SMALL){const host=$(sel);if(!host)continue;const view=vw||host.closest('section.view').dataset.view;const t=TH[px]={st:h3Read(px),v:null};
+    h3Add(view,host,m=>new H3.View(host,m,{sway:false,span:168,center:[0,2,0],axis:true,label:L2('3D 心臟傳導系統，可拖曳旋轉','3D conduction system; drag to rotate'),marks:[{...nodes(m.pt)[0],t:'SA'},{...nodes(m.pt)[1],t:'AV'},...rooms()]}),v=>{t.v=v;paint(t);});}
+  const cap=$('#cdHeart').parentNode.querySelector('.sidecap');if(cap&&!H3S.fail)cap.textContent=L2('黃＝去極化　粉紅＝再極化　白箭頭＝去極化向量　綠虛線＝再極化方向。可拖曳旋轉。','Yellow = depolarization, pink = repolarization, white arrow = depolarization vector, green dashes = repolarization direction. Drag to rotate.');
+  $$('.foot').forEach(f=>f.insertAdjacentHTML('beforeend',L2('<br>3D 心臟模型：BodyParts3D, © The Database Center for Life Science licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC Attribution 4.0 International</a>（<a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html">授權頁</a>），經 R. Kulasinghe（<a href="https://github.com/rasikakulasinghe/Interactive-Human-Heart-Anatomy-Physiology-and-Pathology">Interactive Human Heart</a>）分組整理，本站再簡化、改色並加上示意傳導路徑與電流時序。','<br>3D heart model: BodyParts3D, © The Database Center for Life Science licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC Attribution 4.0 International</a> (<a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html">license page</a>), regrouped by R. Kulasinghe (<a href="https://github.com/rasikakulasinghe/Interactive-Human-Heart-Anatomy-Physiology-and-Pathology">Interactive Human Heart</a>), then simplified, recolored and given schematic conduction paths and timing for this site.')));
+  for(const v of new Set(VIEWS))widget(v,h3Sync);
+}
+/* state already shown in a flat heart, for hearts set up before the 3D layer existed */
+function h3Read(px){const s={on:[],reg:{},hl:[]};for(const k of HPARTS){const e=document.getElementById(px+'-'+k);if(!e)continue;const c=e.classList;if(c.contains('on'))s.on.push(k);if(c.contains('hl'))s.hl.push(k);if(c.contains('dep'))s.reg[k]='dep';if(c.contains('rep'))s.reg[k]='rep';}
+  const ec=document.getElementById(px+'-ecto');if(ec&&+ec.getAttribute('cx')>0)s.ecto=[+ec.getAttribute('cx'),+ec.getAttribute('cy')];const v=document.getElementById(px+'-vec');if(v&&v.getAttribute('visibility')==='visible'){s.vec=['x1','y1','x2','y2'].map(a=>+v.getAttribute(a));if(v.classList.contains('rep'))s.vecType='rep';}return s;}
