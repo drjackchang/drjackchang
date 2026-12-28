@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="到院前救護心電圖課程互動網站：解剖生理、電生理、波形生成、六步驟判讀、竇性／心房／交界／心室心律、判讀練習">
 <title>心電圖概念與應用</title>
+<meta name="claude:search" content="中英文互動心電圖課程。可切斷心臟傳導線路、在冠狀動脈放血栓並觀察模擬 12 導程的變化，再用六步驟判讀無限產生的模擬心律條與測驗。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;600&display=swap">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
@@ -296,6 +297,7 @@ table.jt .tn{display:block;font-size:.82rem;color:var(--warn);margin-top:2px}
 html[lang="en"] .dupen{display:none}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 </style>
+<link rel="stylesheet" href="lab.css">
 </head>
 <body>
 
@@ -345,7 +347,7 @@ html[lang="en"] .dupen{display:none}
     <a class="unit" href="#u6"><span class="un">單元 6</span><b>心房心律不整</b><span class="d">PAC、心房撲動、心房纖維顫動</span></a>
     <a class="unit" href="#u7"><span class="un">單元 7</span><b>交界性心律不整</b><span class="d">PJC、交界逸搏、交界頻脈、SVT（AVNRT／AVRT 動畫）</span></a>
     <a class="unit" href="#u8"><span class="un">單元 8</span><b>心室心律不整</b><span class="d">PVC、VT、Torsades de Pointes、VF、電擊去顫、AIVR、Asystole</span></a>
-    <a class="unit" href="#practice"><span class="un">練習</span><b>引導式判讀練習</b><span class="d">18 種心律無限出題，六步驟逐步回饋</span></a>
+    <a class="unit" href="#practice"><span class="un">練習</span><b>引導式判讀練習</b><span class="d">22 種心律無限出題，六步驟逐步回饋</span></a>
     <a class="unit" href="#quiz"><span class="un">測驗</span><b>快問快答</b><span class="d">10 題，答錯可送回判讀練習拆解</span></a>
   </div>
 
@@ -1684,10 +1686,11 @@ function keysFor(s){
   else {const r=qc*10; rate=r<60?'v_slow':r>100?'v_fast':'v_normal';}
   let pq=R.k.pq;
   if(s.rid==='pjc') pq=s.variant==='none'?'pq_qmore':'pq_same';
-  return {rate:[rate],reg:kv(R.k.reg),pm:kv(R.k.p),pq:kv(pq),pr:kv(R.k.pr),qrs:kv(R.k.qrs),origin:[R.fam],name:[s.rid],qc};
+  return {rate:[rate],reg:kv(R.k.reg),pm:kv(R.k.p),pq:kv(pq),pr:kv(R.k.pr),qrs:kv(s.kq||R.k.qrs),origin:[R.fam],name:[s.rid],qc};
 }
 if(typeof module!=='undefined') module.exports={RH,RIDS,FAMS,newStrip,sampleStrip,keysFor,DUR,FS,addP,addQRS,sinusBeat};
 </script>
+<script src="lab.js"></script>
 <script>
 /* ================= UI: shared ================= */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -2722,11 +2725,11 @@ function prRender(){
     $('#prAgainRand').onclick=()=>{prLoad(null,null,true);window.scrollTo({top:0,behavior:RM?'auto':'smooth'});};
   } else res.innerHTML='';
 }
-function unitOf(rid){return {o_sa:'u5',o_atria:'u6',o_junction:'u7',o_ventricle:'u8',o_none:'u8'}[RH[rid].fam];}
+function unitOf(rid){return {o_sa:'u5',o_atria:'u6',o_junction:'u7',o_ventricle:'u8',o_none:'u8',o_block:'lab'}[RH[rid].fam];}
 function prBind(){
   $('#prHeart').innerHTML=heartSVG('pr');
   const sel=$('#prSel');
-  const groups=[['o_sa','竇性心律'],['o_atria','心房心律不整'],['o_junction','交界性心律不整'],['o_ventricle','心室心律不整'],['o_none','心臟停止']];
+  const groups=[['o_sa','竇性心律'],['o_atria','心房心律不整'],['o_junction','交界性心律不整'],['o_ventricle','心室心律不整'],['o_block','房室阻斷'],['o_none','心臟停止']];
   sel.innerHTML='<option value="">隨機（隱藏名稱）</option>'+groups.map(([f,l])=>`<optgroup label="${l}">${FAMS[f].map(r=>`<option value="${r}">${RH[r].zh}</option>`).join('')}</optgroup>`).join('');
   sel.onchange=()=>prLoad(sel.value||null,null,!sel.value);
   $('#prNew').onclick=()=>prLoad(PR.hidden?null:PR.rid,null,PR.hidden);
@@ -2804,7 +2807,7 @@ function planSync(){
 }
 
 /* =============== routing, loop, theme =============== */
-const VIEWS=['map','u1','u2','u3','u4','u5','u6','u7','u8','practice','quiz'];
+const VIEWS=['map','u1','u2','u3','u4','u5','u6','u7','u8','lab','stemi','practice','quiz'];
 const LEGACY={ion:'u2',conduction:'u3',method:'u4'};
 function show(){
   let h=location.hash.replace('#','');if(LEGACY[h]){location.replace('#'+LEGACY[h]);return;}
@@ -2823,14 +2826,14 @@ function loop(ts){
   requestAnimationFrame(loop);
 }
 function init(){
-  heroInit();extBind();intBind();mechBind();condBind();ansBind();cellBind();ionBind();
+  labPre();heroInit();extBind();intBind();mechBind();condBind();ansBind();cellBind();ionBind();
   leadBind();vecBind();cdBind();compBind();ecBind();mtBind();rateBind();regBind();
   poDraw=makePO(PO,{px:'po',heart:'#poHeart',cv:'#poCv',txt:'#poTxt',table:'#poTable'});
   jxDraw=makePO(PO.slice(3),{px:'jx',heart:'#jxHeart',cv:'#jxCv',txt:'#jxTxt',chips:'#jxChips'});
   rstripBind();
   avnTick=makeDotAnim('#avnHolder',AVN_SVG,AVN_STEPS,{prev:'#avnPrev',next:'#avnNext',badge:'#avnBadge',title:'#avnTitle',text:'#avnText',dots:'#avnDots'},2.4);
   avrTick=makeDotAnim('#avrHolder',AVR_SVG,AVR_STEPS,{prev:'#avrPrev',next:'#avrNext',badge:'#avrBadge',title:'#avrTitle',text:'#avrText',dots:'#avrDots'},2.6);
-  prBind();qzBind();planBind();
+  prBind();qzBind();planBind();labInit();
   const lb=$('#langBtn');if(lb)lb.addEventListener('click',()=>{lb.href=lb.getAttribute('href').split('#')[0]+location.hash;});
   $('#bigBtn').onclick=()=>{const on=!document.documentElement.classList.contains('big');document.documentElement.classList.toggle('big',on);$('#bigBtn').setAttribute('aria-pressed',String(on));requestAnimationFrame(redrawAll);};
   window.addEventListener('hashchange',show);

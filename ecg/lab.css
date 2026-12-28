@@ -1,0 +1,44 @@
+/* Styles for lab.js (heart lab, 12-lead and STEMI). Colours come from the page tokens except the dark stage, which stays dark in both themes. */
+.stage{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 38%,#1d3447 0,#0c1822 72%);border-radius:14px;padding:14px;min-width:0;overflow:hidden}
+.gheart{display:block;width:100%;max-width:520px;height:auto;touch-action:manipulation}
+.gheart .gl text{font-family:var(--f-body);font-size:16px;font-weight:700;fill:#fff;paint-order:stroke;stroke:#0c1822;stroke-width:4px;stroke-linejoin:round}
+.stagekey{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;color:#d5e2ec;font-size:.86rem}
+.stagekey i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.labgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.labside{display:flex;flex-direction:column;gap:12px;min-width:0}
+.labside>div:not(.chips):not(.card){display:flex;flex-direction:column;gap:12px}
+.labside>div[hidden]{display:none!important}
+.labside h3{margin-bottom:6px}
+.chips.big button{padding:7px 14px;font-size:.95rem;min-height:40px}
+ul.see{margin:0 0 10px;padding-left:1.2em}
+ul.see li{margin:3px 0;font-weight:500}
+#lbInfo .ems{margin-top:12px;background:var(--surface-2)}
+.findq{font-size:1.9rem;font-weight:900;line-height:1.3;margin:2px 0 12px}
+#lbFindBox .score{margin:10px 0}
+.hits [data-hit]{fill:transparent;stroke:transparent;cursor:pointer}
+.hits .ln{fill:none;stroke-width:22;stroke-linecap:round;pointer-events:stroke}
+.hits .yes{fill:#3fc4a2;fill-opacity:.45;stroke:#3fc4a2;stroke-opacity:.8}
+.hits .no{fill:#ff5d75;fill-opacity:.4;stroke:#ff5d75;stroke-opacity:.7}
+.hits .ln.yes,.hits .ln.no{fill:none}
+#lbCv{touch-action:pan-y;cursor:ew-resize}
+.clot{cursor:pointer;outline:none}
+.clot .d{transition:r .15s}
+.clot:hover .d,.clot:focus-visible .d{r:12px}
+.clot.on .d{r:13px;fill:#c81d3a;stroke:#fff}
+.wallgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.wallgrid span{border:1px solid var(--line);border-radius:6px;padding:8px 4px;text-align:center;font-weight:700;color:var(--muted)}
+.wallgrid span.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+#sqFb ul{margin:4px 0 0;padding-left:1.2em}
+.unit.new{background:#12232f;border-color:#12232f;color:#f1f6fa}
+.unit.new .un{color:#ffb3bf}
+.unit.new span.d{color:#c3d2de}
+.unit.new:hover{border-color:var(--accent)}
+.hero.withheart .herostage{text-decoration:none}
+.herostage .gheart{max-width:300px}
+.stagecta{color:#fff;font-weight:700;font-size:.95rem}
+@media (min-width:861px){.hero.withheart{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:center}.hero.withheart .monitor{grid-column:1/-1}}
+@media (max-width:860px){.labgrid{grid-template-columns:minmax(0,1fr)}.herostage .gheart{max-width:250px}.stage .gheart{max-height:56vh}}
+@media (prefers-reduced-motion:reduce){.clot .d{transition:none}}
+.tabs a{padding-inline:8px}
+.tabs .sep{margin-inline:4px}
+@media (max-width:1240px){.tabs{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);padding-right:24px}}
