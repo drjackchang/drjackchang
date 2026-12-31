@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261215d">
+<link rel="stylesheet" href="css/style.css?v=20261231a">
 </head>
 <body>
 
@@ -20,6 +20,7 @@
     <nav class="pillnav" aria-label="主要導覽">
       <a href="#about" data-i18n="navAbout">關於</a>
       <a href="#research" data-i18n="navResearch">研究</a>
+      <a href="#portfolio" data-i18n="navPortfolio">作品</a>
       <a href="#grants" data-i18n="navGrants">計畫</a>
       <a href="#courses" data-i18n="navCourses">課程</a>
       <a href="#publications" data-i18n="navPublications">著作</a>
@@ -66,7 +67,12 @@
     <div class="card-grid" id="projectGrid"></div>
   </section>
 
-  <section class="section" id="grants">
+  <section class="section" id="portfolio">
+    <h2 data-i18n="sectionPortfolio">作品與平台 Platforms, Tools &amp; Games</h2>
+    <div id="portfolioGroups"></div>
+  </section>
+
+  <section class="section alt" id="grants">
     <h2 data-i18n="sectionGrants">研究計畫與產學合作 Grants &amp; Industry Collaboration</h2>
     <h3 data-i18n="groupNstc">科技部／國科會計畫</h3>
     <ul class="grant-list" id="nstcGrantList"></ul>
@@ -74,19 +80,19 @@
     <ul class="grant-list" id="industryGrantList"></ul>
   </section>
 
-  <section class="section alt" id="courses">
+  <section class="section" id="courses">
     <h2 data-i18n="sectionCourses">教學課程 Courses</h2>
     <div class="card-grid" id="courseGrid"></div>
   </section>
 
-  <section class="section" id="publications">
+  <section class="section alt" id="publications">
     <h2 data-i18n="sectionPublications">學術著作 Publications</h2>
     <div class="tab-row" id="pubTabs"></div>
     <ul class="pub-list" id="pubList"></ul>
     <button class="show-all" id="pubShowAll" type="button" data-i18n="showAll">全部展開 / Show All</button>
   </section>
 
-  <section class="section alt" id="news">
+  <section class="section" id="news">
     <h2 data-i18n="sectionNews">媒體與動態 News &amp; Updates</h2>
     <div class="news-list" id="newsList"></div>
   </section>
@@ -98,7 +104,7 @@
   <p class="footer-note" data-i18n="footerNote">內容以 JSON 資料檔維護，著作清單定期與 ORCID 同步。</p>
 </footer>
 
-<script src="js/main.js?v=20261215d"></script>
-<script src="js/town.js?v=20261215d"></script>
+<script src="js/main.js?v=20261231a"></script>
+<script src="js/town.js?v=20261231a"></script>
 </body>
 </html>

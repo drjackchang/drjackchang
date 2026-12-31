@@ -59,13 +59,13 @@ ul{list-style:none;margin:0;padding:0;}
   font-size:1.1rem;font-weight:900;text-decoration:none;flex-shrink:0;
 }
 .pillnav{
-  display:flex;gap:.4rem;overflow-x:auto;flex:1;
+  display:flex;gap:.25rem;overflow-x:auto;flex:1;
   scrollbar-width:none;
 }
 .pillnav::-webkit-scrollbar{display:none;}
 .pillnav a{
-  font-size:.92rem;text-decoration:none;white-space:nowrap;
-  padding:.45em 1em;border-radius:999px;border:1px solid var(--line);
+  font-size:.9rem;text-decoration:none;white-space:nowrap;
+  padding:.45em .7em;border-radius:999px;border:1px solid var(--line);
   color:var(--ink);
 }
 .pillnav a:hover{border-color:var(--pulse);color:var(--pulse);}
@@ -265,3 +265,17 @@ a.card-thumb:hover img,a.news-thumb:hover img{transform:scale(1.04);}
   :root{font-size:106.25%;} /* 17px */
   .section{padding:2.4rem 1.1rem;}
 }
+
+/* Portfolio: compact link cards grouped by kind */
+.pf-group{font-size:1.1rem;margin:1.8rem 0 .8rem;}
+#portfolioGroups > .pf-group:first-child{margin-top:.4rem;}
+.pf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.9rem;}
+.pf-card{display:flex;flex-direction:column;gap:.4rem;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:var(--radius);background:var(--paper);color:inherit;text-decoration:none;transition:border-color .2s,transform .2s;min-width:0;}
+a.pf-card:hover{border-color:var(--signal);transform:translateY(-2px);}
+a.pf-card:focus-visible{outline:3px solid var(--signal);outline-offset:2px;}
+.pf-foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding-top:.2rem;}
+.pf-title{font-weight:700;line-height:1.35;}
+.pf-tag{flex:none;font-size:.72rem;padding:.15em .55em;border-radius:99px;background:#E4ECEE;color:#1E3440;white-space:nowrap;}
+.pf-desc{margin:0;font-size:.92rem;line-height:1.55;color:var(--mist);}
+.pf-url{min-width:0;font-size:.8rem;color:var(--signal);overflow-wrap:anywhere;}
+.pf-nolink .pf-url{color:var(--mist);font-style:italic;}

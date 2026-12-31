@@ -3,9 +3,12 @@
 
   var UI = {
     zh: {
-      navAbout: "關於", navResearch: "研究", navGrants: "計畫", navCourses: "課程", navPublications: "著作", navNews: "動態",
+      navAbout: "關於", navResearch: "研究", navPortfolio: "作品", navGrants: "計畫", navCourses: "課程", navPublications: "著作", navNews: "動態",
       sectionAbout: "關於我 About", sectionResearch: "重點研究與專案 Featured Projects",
       sectionGrants: "研究計畫與產學合作 Grants & Industry Collaboration",
+      sectionPortfolio: "作品與平台 Platforms, Tools & Games",
+      pf_platform: "學會與組織平台", pf_response: "救災與緊急應變系統", pf_teaching: "教學與研究工具", pf_game: "教育遊戲",
+      needLogin: "需登入", linkSoon: "連結待補",
       groupNstc: "科技部／國科會計畫", groupIndustry: "產學合作",
       sectionCourses: "教學課程 Courses",
       sectionPublications: "學術著作 Publications", sectionNews: "媒體與動態 News & Updates",
@@ -17,9 +20,12 @@
       langBtn: "EN"
     },
     en: {
-      navAbout: "About", navResearch: "Research", navGrants: "Grants", navCourses: "Courses", navPublications: "Publications", navNews: "News",
+      navAbout: "About", navResearch: "Research", navPortfolio: "Portfolio", navGrants: "Grants", navCourses: "Courses", navPublications: "Publications", navNews: "News",
       sectionAbout: "About", sectionResearch: "Featured Projects",
       sectionGrants: "Grants & Industry Collaboration",
+      sectionPortfolio: "Platforms, Tools & Games",
+      pf_platform: "Association Platforms", pf_response: "Emergency Response Systems", pf_teaching: "Teaching & Research Tools", pf_game: "Educational Games",
+      needLogin: "Login required", linkSoon: "Link coming soon",
       groupNstc: "NSTC Grants", groupIndustry: "Industry Collaboration",
       sectionCourses: "Courses",
       sectionPublications: "Publications", sectionNews: "News & Updates",
@@ -125,6 +131,31 @@
     img.onerror = fallback;
     box.appendChild(img);
     return box;
+  }
+
+  function renderPortfolio(items) {
+    var strings = UI[state.lang];
+    var wrap = document.getElementById("portfolioGroups");
+    if (!wrap) return;
+    wrap.innerHTML = "";
+    ["platform", "response", "teaching", "game"].forEach(function (g) {
+      var list = (items || []).filter(function (it) { return it.group === g; });
+      if (!list.length) return;
+      wrap.appendChild(el("h3", "pf-group", strings["pf_" + g]));
+      var grid = el("div", "pf-grid");
+      list.forEach(function (it) {
+        var card = el(it.url ? "a" : "div", "pf-card" + (it.url ? "" : " pf-nolink"));
+        if (it.url) { card.href = it.url; card.target = "_blank"; card.rel = "noopener"; }
+        card.appendChild(el("span", "pf-title", pick(it, "title")));
+        card.appendChild(el("p", "pf-desc", pick(it, "desc")));
+        var foot = el("div", "pf-foot");
+        foot.appendChild(el("span", "pf-url", it.url ? it.url.replace(/^https?:\/\//, "").replace(/\/$/, "") : strings.linkSoon));
+        if (it.login) foot.appendChild(el("span", "pf-tag", strings.needLogin));
+        card.appendChild(foot);
+        grid.appendChild(card);
+      });
+      wrap.appendChild(grid);
+    });
   }
 
   function renderProjects(projects) {
@@ -336,7 +367,8 @@
     var d = state.data;
     return pick(p, "tag")
       .replace("{courses}", (d.courses || []).length)
-      .replace("{pubs}", (d.publications || []).length);
+      .replace("{pubs}", (d.publications || []).length)
+      .replace("{portfolio}", (d.portfolio || []).length);
   }
 
   function goTo(anchor) {
@@ -374,6 +406,7 @@
     renderHero(state.data.site);
     renderAbout(state.data.site);
     renderProjects(state.data.projects);
+    renderPortfolio(state.data.portfolio);
     renderGrants(state.data.grants);
     renderCourses(state.data.courses);
     renderPubTabs();
@@ -401,7 +434,8 @@
       fetch("data/courses.json").then(function (r) { return r.json(); }),
       fetch("data/publications.json").then(function (r) { return r.json(); }),
       fetch("data/news.json").then(function (r) { return r.json(); }),
-      fetch("data/map.json").then(function (r) { return r.json(); })
+      fetch("data/map.json").then(function (r) { return r.json(); }),
+      fetch("data/portfolio.json").then(function (r) { return r.json(); }).catch(function () { return []; })
     ]).then(function (results) {
       state.data = {
         site: results[0],
@@ -410,7 +444,8 @@
         courses: results[3],
         publications: results[4],
         news: results[5],
-        map: results[6]
+        map: results[6],
+        portfolio: results[7]
       };
       renderAll();
     }).catch(function (err) {
